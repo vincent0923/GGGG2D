@@ -1,4 +1,4 @@
-/* Native-app feel & safe-area layout for Gungang Gingang 2D */
+/* Native-app feel, safe-area layout & portrait/landscape dual-orientation support */
 html, body {
   width: 100dvw !important;
   height: 100dvh !important;
@@ -36,6 +36,77 @@ body.panels-hidden .joy {
   left: calc(env(safe-area-inset-left, 0px) + 18px) !important;
 }
 
+/* Portrait phone & tablet layout: prevent HUD / joystick overlap and keep the battlefield clear */
+@media (orientation: portrait) and (max-width: 768px) {
+  .dock-left,
+  body.touch .dock-left {
+    width: 126px !important;
+    max-height: 50dvh !important;
+    overflow-y: auto !important;
+    touch-action: pan-y !important;
+  }
+
+  .dock-right-top,
+  body.touch .dock-right-top {
+    width: 136px !important;
+  }
+
+  .dock-right-bottom,
+  body.touch .dock-right-bottom {
+    width: 138px !important;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 52px) !important;
+  }
+
+  .dock-bottom > .dock-card {
+    width: min(210px, 60dvw) !important;
+    padding: 4px 8px !important;
+  }
+
+  .joy,
+  body.panels-hidden .joy {
+    left: calc(env(safe-area-inset-left, 0px) + 14px) !important;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 54px) !important;
+    width: 112px !important;
+    height: 112px !important;
+  }
+
+  .joy-knob {
+    left: 34px !important;
+    top: 34px !important;
+    width: 44px !important;
+    height: 44px !important;
+  }
+
+  .touch-actions {
+    right: calc(env(safe-area-inset-right, 0px) + 8px) !important;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 178px) !important;
+  }
+
+  body.touch .dock-btn {
+    font-size: 11px !important;
+    padding: 6px 6px !important;
+  }
+
+  body.touch .dock-tab {
+    font-size: 11px !important;
+    padding: 5px 7px !important;
+  }
+
+  #main-menu h1 {
+    font-size: clamp(30px, 9.5vw, 54px) !important;
+    line-height: 1.08 !important;
+  }
+
+  #main-menu h2 {
+    font-size: clamp(16px, 4.8vw, 24px) !important;
+  }
+
+  #start-btn {
+    padding: 12px 34px !important;
+    font-size: 20px !important;
+  }
+}
+
 #pwa-bar {
   position: fixed;
   top: calc(env(safe-area-inset-top, 0px) + 10px);
@@ -45,6 +116,7 @@ body.panels-hidden .joy {
   display: none;
   align-items: center;
   gap: 8px;
+  max-width: calc(100dvw - 24px);
   padding: 7px 12px;
   border-radius: 999px;
   background: rgba(26, 17, 10, 0.94);

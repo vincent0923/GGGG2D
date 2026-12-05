@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gggg2d-v49-1';
+const CACHE_NAME = 'gggg2d-v49-2';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -40,7 +40,6 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
 
-  // Cache verified CORS wildlife photos & Wikipedia summaries so viewed animal cards work offline
   const isWikiMedia =
     url.hostname === 'upload.wikimedia.org' ||
     (url.hostname === 'en.wikipedia.org' && url.pathname.startsWith('/api/rest_v1/page/summary/'));

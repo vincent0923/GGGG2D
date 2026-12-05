@@ -6,17 +6,11 @@
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
-  "display_override": [
-    "fullscreen",
-    "standalone",
-    "minimal-ui"
-  ],
-  "orientation": "landscape",
+  "display_override": ["fullscreen", "standalone", "minimal-ui"],
+  "orientation": "any",
   "background_color": "#120c07",
   "theme_color": "#120c07",
-  "categories": [
-    "games"
-  ],
+  "categories": ["games"],
   "icons": [
     {
       "src": "./icon-192.png",

@@ -22,24 +22,31 @@
   });
   window.addEventListener('pointerdown', requestWakeLock, { once: true });
 
-  // 4. Lock landscape orientation when running as installed app / fullscreen
+  // 4. Support both portrait and landscape seamlessly (unlock any prior lock & resync canvas on rotation)
+  try {
+    if (screen.orientation && typeof screen.orientation.unlock === 'function') {
+      screen.orientation.unlock();
+    }
+  } catch (_) {}
+
+  let resizeTimer = null;
+  function syncViewport() {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      window.dispatchEvent(new Event('resize'));
+    }, 80);
+  }
+  window.addEventListener('orientationchange', syncViewport);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', syncViewport);
+  }
+
+  // 5. Install prompt UI (Web Install API -> beforeinstallprompt -> iOS Safari guide)
   const isStandalone =
     window.matchMedia('(display-mode: standalone)').matches ||
     window.matchMedia('(display-mode: fullscreen)').matches ||
     window.navigator.standalone === true;
 
-  function tryLockLandscape() {
-    try {
-      if (screen.orientation && screen.orientation.lock) {
-        screen.orientation.lock('landscape').catch(() => {});
-      }
-    } catch (_) {}
-  }
-  if (isStandalone) {
-    window.addEventListener('pointerdown', tryLockLandscape, { once: true });
-  }
-
-  // 5. Install prompt UI (Web Install API -> beforeinstallprompt -> iOS Safari guide)
   function initInstallBanner() {
     if (isStandalone) return;
     try {

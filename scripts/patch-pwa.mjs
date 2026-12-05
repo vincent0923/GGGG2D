@@ -38,7 +38,7 @@ if (/<!-- PWA-START -->[\s\S]*?<!-- PWA-END -->/.test(html)) {
 
 fs.writeFileSync('index.html', html, 'utf8');
 
-// 2. Update manifest.webmanifest with PNG + SVG icons and root start_url
+// 2. Update manifest.webmanifest with PNG + SVG icons, root start_url, and portrait/landscape ("any") orientation
 const manifest = {
   id: './',
   name: 'Gungang Gingang 2D: The Nuga Quest',
@@ -48,7 +48,7 @@ const manifest = {
   scope: './',
   display: 'fullscreen',
   display_override: ['fullscreen', 'standalone', 'minimal-ui'],
-  orientation: 'landscape',
+  orientation: 'any',
   background_color: '#120c07',
   theme_color: '#120c07',
   categories: ['games'],
@@ -61,8 +61,8 @@ const manifest = {
 };
 fs.writeFileSync('manifest.webmanifest', JSON.stringify(manifest, null, 2) + '\n', 'utf8');
 
-// 3. Update sw.js to v49 cache, include animals-v49.js, and cache verified CORS wildlife photos for offline viewing
-const sw = `const CACHE_NAME = 'gggg2d-v49-1';
+// 3. Update sw.js to v49-2 cache, include animals-v49.js, and cache verified CORS wildlife photos for offline viewing
+const sw = `const CACHE_NAME = 'gggg2d-v49-2';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -104,7 +104,6 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
 
-  // Cache verified CORS wildlife photos & Wikipedia summaries so viewed animal cards work offline
   const isWikiMedia =
     url.hostname === 'upload.wikimedia.org' ||
     (url.hostname === 'en.wikipedia.org' && url.pathname.startsWith('/api/rest_v1/page/summary/'));
