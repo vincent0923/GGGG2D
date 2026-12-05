@@ -1,17 +1,24 @@
-const CACHE_NAME = 'gggg2d-v48-1';
+const CACHE_NAME = 'gggg2d-v48-2';
 const CORE_ASSETS = [
   './',
-  './app.html',
   './index.html',
   './manifest.webmanifest',
+  './pwa.css',
+  './pwa.js',
   './icon.svg',
-  './icon-maskable.svg'
+  './icon-maskable.svg',
+  './icon-192.png',
+  './icon-512.png',
+  './icon-512-maskable.png',
+  './apple-touch-icon.png'
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(CORE_ASSETS))
+      .then((cache) => Promise.all(
+        CORE_ASSETS.map((url) => cache.add(url).catch(() => {}))
+      ))
       .then(() => self.skipWaiting())
   );
 });
@@ -33,14 +40,15 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // NetworkFirst for HTML and manifest so updates arrive immediately while still working offline
-  const isDocOrManifest =
+  const isFreshAsset =
     request.mode === 'navigate' ||
+    url.pathname.endsWith('/') ||
     url.pathname.endsWith('.html') ||
     url.pathname.endsWith('.webmanifest') ||
-    url.pathname.endsWith('/');
+    url.pathname.endsWith('.js') ||
+    url.pathname.endsWith('.css');
 
-  if (isDocOrManifest) {
+  if (isFreshAsset) {
     event.respondWith(
       fetch(request)
         .then((response) => {
@@ -50,12 +58,11 @@ self.addEventListener('fetch', (event) => {
           }
           return response;
         })
-        .catch(() => caches.match(request).then((cached) => cached || caches.match('./app.html')))
+        .catch(() => caches.match(request).then((cached) => cached || caches.match('./index.html')))
     );
     return;
   }
 
-  // CacheFirst for same-origin static assets
   event.respondWith(
     caches.match(request).then((cached) => {
       if (cached) return cached;

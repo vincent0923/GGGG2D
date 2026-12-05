@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Gungang Gingang 2D: The Nuga Quest</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
@@ -146,6 +146,18 @@
         .dock-btn { width: 100%; text-align: left; font-size: 10px; font-weight: 700; padding: 3px 6px; border-radius: 4px; color: #fff; transition: background-color 0.15s; }
         .dock-tab { align-self: flex-start; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #fde68a; padding: 3px 8px; border-radius: 0 6px 6px 0; }
     </style>
+<!-- PWA-START -->
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="icon" type="image/svg+xml" href="./icon.svg">
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+    <meta name="theme-color" content="#120c07">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Gungang 2D">
+    <link rel="stylesheet" href="./pwa.css">
+    <script defer src="./pwa.js"></script>
+<!-- PWA-END -->
 </head>
 <body class="text-white">
 
