@@ -1,0 +1,52 @@
+name: Build PWA Assets & Patch index.html
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'icon.svg'
+      - 'icon-maskable.svg'
+      - 'index.html'
+      - 'scripts/patch-pwa.mjs'
+      - '.github/workflows/build-pwa.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-pwa:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install librsvg2-bin
+        run: sudo apt-get update && sudo apt-get install -y librsvg2-bin
+
+      - name: Generate PNG PWA icons
+        run: |
+          rsvg-convert -w 192 -h 192 icon.svg -o icon-192.png
+          rsvg-convert -w 512 -h 512 icon.svg -o icon-512.png
+          rsvg-convert -w 512 -h 512 icon-maskable.svg -o icon-512-maskable.png
+          rsvg-convert -w 180 -h 180 icon.svg -o apple-touch-icon.png
+
+      - name: Patch index.html, manifest.webmanifest and sw.js
+        run: node scripts/patch-pwa.mjs
+
+      - name: Remove temporary app.html wrapper
+        run: |
+          if [ -f app.html ]; then
+            git rm -f app.html || rm -f app.html
+          fi
+
+      - name: Commit and push PWA build
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add icon-192.png icon-512.png icon-512-maskable.png apple-touch-icon.png index.html manifest.webmanifest sw.js
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(pwa): generate PNG icons and patch index.html"
+            git push
+          fi
