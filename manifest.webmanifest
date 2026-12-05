@@ -1,0 +1,28 @@
+{
+  "id": "./",
+  "name": "Gungang Gingang 2D: The Nuga Quest",
+  "short_name": "Gungang 2D",
+  "description": "2D isometric RTS & Australian adventure game.",
+  "start_url": "./app.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone", "minimal-ui"],
+  "orientation": "landscape",
+  "background_color": "#120c07",
+  "theme_color": "#120c07",
+  "categories": ["games"],
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
