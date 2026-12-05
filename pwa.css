@@ -1,0 +1,82 @@
+/* Native-app feel & safe-area layout for Gungang Gingang 2D */
+html, body {
+  width: 100dvw !important;
+  height: 100dvh !important;
+  overscroll-behavior: none !important;
+  -webkit-user-select: none !important;
+  user-select: none !important;
+  -webkit-touch-callout: none !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+
+.dock-left {
+  left: env(safe-area-inset-left, 0px) !important;
+  top: env(safe-area-inset-top, 0px) !important;
+}
+
+.dock-right-top {
+  right: env(safe-area-inset-right, 0px) !important;
+  top: env(safe-area-inset-top, 0px) !important;
+}
+
+.dock-right-bottom {
+  right: env(safe-area-inset-right, 0px) !important;
+  bottom: env(safe-area-inset-bottom, 0px) !important;
+}
+
+.dock-bottom {
+  bottom: env(safe-area-inset-bottom, 0px) !important;
+}
+
+.joy {
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 14px) !important;
+}
+
+body.panels-hidden .joy {
+  left: calc(env(safe-area-inset-left, 0px) + 18px) !important;
+}
+
+#pwa-bar {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999;
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: rgba(26, 17, 10, 0.94);
+  border: 1px solid rgba(251, 191, 36, 0.55);
+  color: #fde68a;
+  font: 700 12px/1.2 Inter, system-ui, sans-serif;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(8px);
+  white-space: nowrap;
+  pointer-events: auto;
+}
+
+#pwa-bar.visible {
+  display: flex;
+}
+
+#pwa-install-btn {
+  border: 0;
+  border-radius: 999px;
+  padding: 6px 12px;
+  background: #2563eb;
+  color: #fff;
+  font: 700 12px/1 Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+
+#pwa-close-btn {
+  border: 0;
+  background: transparent;
+  color: rgba(253, 230, 138, 0.75);
+  font-size: 16px;
+  line-height: 1;
+  padding: 0 4px;
+  cursor: pointer;
+}
