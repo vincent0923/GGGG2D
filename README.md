@@ -1,7 +1,16 @@
 # Gungang Gingang 2D: The Nuga Quest（努加之旅 2D）
 
-> **Version 48** · 单文件 HTML5 2D 等距视角即时战略 / 动作冒险游戏  
-> A single-file HTML5 2D isometric RTS & action-adventure game set across Australia.
+> **Version 49** · HTML5 2D 等距视角即时战略 / 澳大利亚野生动物科普冒险游戏（支持 PWA 安装与离线游玩）  
+> A 2D isometric RTS & Australian wildlife educational adventure game (installable PWA with offline support).
+
+---
+
+## 🆕 v49 更新内容 | What's New in v49
+
+- **📸 41 种澳洲动物真实野生摄影图鉴**：将动物百科、收集图鉴、动物详情卡、丛林知识问答与结局幻灯片中的像素缩放小人全部升级为**真实野生动物高清照片**（并支持离线缓存与断网回退）。
+- **📚 完整双语科普卡片**：为全部 41 种澳大利亚动物补充了拉丁学名、生物分类、IUCN 保护级别、体型与食性、栖息地分布以及趣味科普冷知识（支持 English / 简体中文 / 繁體中文）。
+- **🔊 语音朗读与滑动翻页**：动物卡片与百科支持一键语音朗读（澳洲英语 / 中文）以及手机触屏左右滑动切换。
+- **📱 原生级 PWA 体验**：完整支持 Android / iOS / 桌面端安装到主屏幕，全屏横屏运行、刘海屏安全区适配、防误下拉刷新与屏幕常亮。
 
 ---
 
@@ -18,7 +27,7 @@
 ## ✨ 游戏特色 | Key Features
 
 - **🗺️ 环澳征程与多元地形**：覆盖西澳（WA）、北领地（NT）、南澳（SA）、首都领地（ACT）、昆士兰（QLD）、新州（NSW）、塔州（TAS）及维州墨尔本（VIC）终章；包含内陆河流与桥梁、海岸沙滩、海岛、沙洲以及墨尔本 Doncaster 街区地图，并支持**每次随机地图（🎲）**。
-- **🦘 41 种澳大利亚动物图鉴**：涵盖陆地、河流、天空与海洋生态——从咸水鳄、食火鸡、红袋鼠、短尾矮袋鼠（Quokka）、考拉、袋熊、鸭嘴兽、塔斯马尼亚恶魔，到大白鲨、蓝环章鱼、座头鲸和“垃圾鸡”澳洲白鹮。击败或驯服即可收录至内置**澳大利亚动物百科**，关卡之间还会触发**丛林知识问答**。
+- **🦘 41 种澳大利亚野生动物真实图鉴**：涵盖陆地、河流、天空与海洋生态——从咸水鳄、食火鸡、红袋鼠、短尾矮袋鼠（Quokka）、考拉、袋熊、鸭嘴兽、塔斯马尼亚恶魔，到大白鲨、蓝环章鱼、座头鲸和“垃圾鸡”澳洲白鹮。内置真实摄影图鉴、学名/栖息地/保护等级/趣味科普与丛林知识问答。
 - **⚔️ 即时战术与部队指挥**：
   - `1` **🛡️ 保护国王（Protect King）**：全军环绕国王作战，击退逼近之敌。
   - `2` **🏠 保护基地（Protect Base）**：围绕基地小屋布阵，迎击 2.5 格范围内的敌人。
@@ -51,20 +60,9 @@
 
 ---
 
-## 🚀 运行与部署 | How to Play
-
-本项目为纯前端单文件游戏，无需构建步骤或后端服务器：
-
-1. **本地游玩**：直接下载 `index.html`（或 `gungang_fixed_48.html`），用现代浏览器（Chrome / Edge / Safari / Firefox）双击打开即可。
-2. **GitHub Pages 在线游玩**：
-   - 将游戏 HTML 文件命名为 `index.html` 放置在仓库根目录。
-   - 在仓库 **Settings → Pages** 中将 Source 设置为 `Deploy from a branch`，选择 `main` 分支根目录并保存，稍等片刻即可通过 GitHub Pages 链接在线游玩。
-
----
-
 ## 🛠️ 技术栈 | Tech Stack
 
-- **HTML5 Canvas 2D**（自研等距投影渲染、地形/建筑/角色/动物程序化绘制）
-- **Vanilla JavaScript**（无框架依赖，单文件运行）
+- **HTML5 Canvas 2D**（自研等距投影渲染、地形/建筑/角色程序化绘制）
+- **Vanilla JavaScript + PWA**（Service Worker 离线缓存、Web App Manifest、真实野生动物科普图鉴模块 `animals-v49.js`）
 - **Tailwind CSS**（CDN 引入，HUD 与菜单样式）
 - **Tone.js**（CDN 引入，程序化音效与多曲风动态 BGM）
