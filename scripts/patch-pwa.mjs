@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 
-// 1. Patch index.html with native PWA tags, v49 version bump, and realistic animal cards module
+// 1. Patch index.html with native PWA tags, v50 version bump, and real wildlife photo module
 let html = fs.readFileSync('index.html', 'utf8');
 
 html = html.replace(
@@ -11,8 +11,8 @@ html = html.replace(
       : `<meta name="viewport" content="${content}, viewport-fit=cover">`
 );
 
-// Bump visible game version to Version 49
-html = html.replace(/(id="game-version"[^>]*>)Version\s+\d+(<\/div>)/i, '$1Version 49$2');
+// Bump visible game version to Version 50
+html = html.replace(/(id="game-version"[^>]*>)Version\s+\d+(<\/div>)/i, '$1Version 50$2');
 
 const pwaBlock = [
   '<!-- PWA-START -->',
@@ -24,9 +24,9 @@ const pwaBlock = [
   '    <meta name="apple-mobile-web-app-capable" content="yes">',
   '    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">',
   '    <meta name="apple-mobile-web-app-title" content="Gungang 2D">',
-  '    <link rel="stylesheet" href="./pwa.css">',
-  '    <script defer src="./pwa.js"></script>',
-  '    <script defer src="./animals-v49.js"></script>',
+  '    <link rel="stylesheet" href="./pwa.css?v=50">',
+  '    <script defer src="./pwa.js?v=50"></script>',
+  '    <script defer src="./animals-v49.js?v=50"></script>',
   '<!-- PWA-END -->'
 ].join('\n');
 
@@ -61,8 +61,8 @@ const manifest = {
 };
 fs.writeFileSync('manifest.webmanifest', JSON.stringify(manifest, null, 2) + '\n', 'utf8');
 
-// 3. Update sw.js to v49-2 cache, include animals-v49.js, and cache verified CORS wildlife photos for offline viewing
-const sw = `const CACHE_NAME = 'gggg2d-v49-2';
+// 3. Update sw.js to v50-1 cache with no-cache network-first checks & SKIP_WAITING support
+const sw = `const CACHE_NAME = 'gggg2d-v50-1';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -88,6 +88,12 @@ self.addEventListener('install', (event) => {
   );
 });
 
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});
+
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
@@ -103,27 +109,6 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
-
-  const isWikiMedia =
-    url.hostname === 'upload.wikimedia.org' ||
-    (url.hostname === 'en.wikipedia.org' && url.pathname.startsWith('/api/rest_v1/page/summary/'));
-
-  if (isWikiMedia) {
-    event.respondWith(
-      caches.match(request).then((cached) => {
-        if (cached) return cached;
-        return fetch(request).then((response) => {
-          if (response && response.ok && response.type === 'cors') {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-          }
-          return response;
-        });
-      })
-    );
-    return;
-  }
-
   if (url.origin !== self.location.origin) return;
 
   const isFreshAsset =
@@ -136,7 +121,7 @@ self.addEventListener('fetch', (event) => {
 
   if (isFreshAsset) {
     event.respondWith(
-      fetch(request)
+      fetch(request, { cache: 'no-cache' })
         .then((response) => {
           if (response && response.ok && response.type === 'basic') {
             const copy = response.clone();
@@ -164,4 +149,4 @@ self.addEventListener('fetch', (event) => {
 });
 `;
 fs.writeFileSync('sw.js', sw, 'utf8');
-console.log('PWA & v49 wildlife field guide patch complete.');
+console.log('PWA v50 auto-update & real wildlife photos patch complete.');

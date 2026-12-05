@@ -1,13 +1,14 @@
-/* Gungang Gingang 2D v49 — Realistic Australian Wildlife Field Guide & Educational Cards */
+/* Gungang Gingang 2D v50 — Real Australian Wildlife Photography & Educational Field Guide */
 (function () {
-  const PHOTO_CACHE_KEY = 'gggg2d_wiki_photos_v49';
-  const photoUrlCache = (() => {
+  const PHOTO_CACHE_KEY = 'gggg2d_wiki_photos_v50';
+  // Clean up old v49 cache that stored rewritten 640px URLs
+  try { localStorage.removeItem('gggg2d_wiki_photos_v49'); } catch (_) {}
+
+  const photoCache = (() => {
     try { return JSON.parse(localStorage.getItem(PHOTO_CACHE_KEY) || '{}'); } catch (_) { return {}; }
   })();
-  const imgCache = new Map();
-  const pendingFetch = new Map();
+  let batchPromise = null;
 
-  // Exact Wikipedia article titles + structured bilingual educational field guide data for all 41 Australian species
   const FIELD_GUIDE = {
     croc: {
       wiki: 'Saltwater_crocodile',
@@ -605,97 +606,119 @@
   }
 
   function savePhotoCache() {
-    try { localStorage.setItem(PHOTO_CACHE_KEY, JSON.stringify(photoUrlCache)); } catch (_) {}
+    try { localStorage.setItem(PHOTO_CACHE_KEY, JSON.stringify(photoCache)); } catch (_) {}
   }
 
-  function fetchAnimalPhotoUrl(sp) {
-    if (photoUrlCache[sp]) return Promise.resolve(photoUrlCache[sp]);
-    if (pendingFetch.has(sp)) return pendingFetch.get(sp);
-    const info = FIELD_GUIDE[sp];
-    if (!info || !info.wiki) return Promise.resolve(null);
+  // Batch-fetch official Wikimedia thumbnail + original URLs via MediaWiki Action API (only 2 lightweight requests for all 41 species)
+  function ensureAllPhotoUrls() {
+    const missing = Object.keys(FIELD_GUIDE).filter((sp) => !photoCache[sp] || !photoCache[sp].thumb);
+    if (!missing.length) return Promise.resolve(photoCache);
+    if (batchPromise) return batchPromise;
 
-    const url = 'https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(info.wiki);
-    const p = fetch(url, { mode: 'cors' })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        const src = (data && data.thumbnail && data.thumbnail.source) || (data && data.originalimage && data.originalimage.source) || null;
-        if (src) {
-          // Request a crisp 640px wide thumbnail from Wikimedia when possible
-          const hi = src.replace(/\/\d+px-/, '/640px-');
-          photoUrlCache[sp] = hi;
-          savePhotoCache();
-          return hi;
-        }
-        return null;
-      })
-      .catch(() => null)
-      .finally(() => pendingFetch.delete(sp));
+    const chunks = [];
+    for (let i = 0; i < missing.length; i += 21) chunks.push(missing.slice(i, i + 21));
 
-    pendingFetch.set(sp, p);
-    return p;
-  }
-
-  function loadPhotoImage(sp) {
-    if (imgCache.has(sp)) return Promise.resolve(imgCache.get(sp));
-    return fetchAnimalPhotoUrl(sp).then((src) => {
-      if (!src) return null;
-      return new Promise((resolve) => {
-        const img = new Image();
-        img.crossOrigin = 'anonymous';
-        img.decoding = 'async';
-        img.onload = () => { imgCache.set(sp, img); resolve(img); };
-        img.onerror = () => {
-          // Retry once without resizing replacement in case Wikimedia rejects non-standard thumb width
-          if (src !== photoUrlCache[sp]) { resolve(null); return; }
-          const fallbackImg = new Image();
-          fallbackImg.crossOrigin = 'anonymous';
-          fallbackImg.onload = () => { imgCache.set(sp, fallbackImg); resolve(fallbackImg); };
-          fallbackImg.onerror = () => resolve(null);
-          fallbackImg.src = src.replace('/640px-', '/320px-');
-        };
-        img.src = src;
+    const fetchChunk = (spList) => {
+      const titleToSp = new Map();
+      const titles = spList.map((sp) => {
+        const title = FIELD_GUIDE[sp].wiki.replace(/_/g, ' ');
+        titleToSp.set(title.toLowerCase(), sp);
+        return FIELD_GUIDE[sp].wiki;
       });
-    });
+      const api =
+        'https://en.wikipedia.org/w/api.php?action=query&redirects=1&prop=pageimages&piprop=thumbnail|original&pithumbsize=500&format=json&origin=*&titles=' +
+        encodeURIComponent(titles.join('|'));
+
+      return fetch(api)
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (!data || !data.query || !data.query.pages) return;
+          const redirectMap = new Map();
+          if (data.query.normalized) {
+            data.query.normalized.forEach((n) => redirectMap.set(n.to.toLowerCase(), n.from.replace(/_/g, ' ').toLowerCase()));
+          }
+          if (data.query.redirects) {
+            data.query.redirects.forEach((r) => {
+              const orig = redirectMap.get(r.from.toLowerCase()) || r.from.toLowerCase();
+              redirectMap.set(r.to.toLowerCase(), orig);
+            });
+          }
+          Object.values(data.query.pages).forEach((page) => {
+            if (!page || !page.title) return;
+            const key = page.title.toLowerCase();
+            const sp = titleToSp.get(key) || titleToSp.get(redirectMap.get(key) || '');
+            if (!sp) return;
+            const thumb = (page.thumbnail && page.thumbnail.source) || null;
+            const orig = (page.original && page.original.source) || null;
+            if (thumb || orig) {
+              photoCache[sp] = { thumb: thumb || orig, orig: orig || thumb };
+            }
+          });
+          savePhotoCache();
+        })
+        .catch(() => {});
+    };
+
+    batchPromise = Promise.all(chunks.map(fetchChunk))
+      .then(() => photoCache)
+      .finally(() => { batchPromise = null; });
+    return batchPromise;
   }
 
-  function drawCoverImage(cv, img, sp) {
-    const c = cv.getContext('2d');
-    const W = cv.width, H = cv.height;
-    const iw = img.naturalWidth || img.width;
-    const ih = img.naturalHeight || img.height;
-    if (!iw || !ih) return;
-
-    const scale = Math.max(W / iw, H / ih);
-    const dw = iw * scale;
-    const dh = ih * scale;
-    const dx = (W - dw) / 2;
-    // Slight upward bias (0.38 instead of 0.5) keeps animal heads centered in landscape frames
-    const dy = (H - dh) * 0.38;
-
-    c.save();
-    c.clearRect(0, 0, W, H);
-    c.imageSmoothingEnabled = true;
-    c.imageSmoothingQuality = 'high';
-    c.drawImage(img, dx, dy, dw, dh);
-
-    // Soft bottom vignette for readability & field-guide polish
-    const grad = c.createLinearGradient(0, H * 0.68, 0, H);
-    grad.addColorStop(0, 'rgba(18, 12, 7, 0)');
-    grad.addColorStop(1, 'rgba(18, 12, 7, 0.52)');
-    c.fillStyle = grad;
-    c.fillRect(0, H * 0.68, W, H * 0.32);
-
-    // Subtle species scientific name watermark on larger portraits (encyclopedia / quiz / detail card)
-    const fg = FIELD_GUIDE[sp];
-    if (fg && W >= 400) {
-      c.font = 'italic 600 13px Inter, system-ui, sans-serif';
-      c.textAlign = 'right';
-      c.fillStyle = 'rgba(255, 247, 237, 0.85)';
-      c.shadowColor = 'rgba(0,0,0,0.85)';
-      c.shadowBlur = 4;
-      c.fillText(fg.sci, W - 14, H - 12);
+  // Mount a real <img> element over any portrait canvas — zero CORS issues, crisp Retina quality, smooth fade-in
+  function attachRealPhoto(cv, sp) {
+    if (!cv || !cv.parentElement) return;
+    cv.__animalSp = sp;
+    const parent = cv.parentElement;
+    if (getComputedStyle(parent).position === 'static') {
+      parent.style.position = 'relative';
     }
-    c.restore();
+
+    let img = cv.__photoImg;
+    if (!img || img.parentElement !== parent) {
+      img = document.createElement('img');
+      img.className = 'v50-wildlife-photo';
+      img.alt = (typeof ANIMALS !== 'undefined' && ANIMALS[sp]) ? ANIMALS[sp].name : sp;
+      img.decoding = 'async';
+      img.loading = 'eager';
+      img.referrerPolicy = 'no-referrer';
+      img.style.cssText =
+        'position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;object-position:center 30%;pointer-events:none;opacity:0;transition:opacity .25s ease;z-index:1;border-radius:inherit';
+      cv.insertAdjacentElement('afterend', img);
+      cv.__photoImg = img;
+    }
+
+    img.style.opacity = '0';
+    img.__sp = sp;
+    img.alt = (typeof ANIMALS !== 'undefined' && ANIMALS[sp]) ? ANIMALS[sp].name : sp;
+
+    const applyEntry = (entry) => {
+      if (!entry || cv.__animalSp !== sp || img.__sp !== sp) return;
+      let triedOrig = false;
+      img.onload = () => {
+        if (img.__sp === sp) img.style.opacity = '1';
+      };
+      img.onerror = () => {
+        if (!triedOrig && entry.orig && entry.orig !== entry.thumb) {
+          triedOrig = true;
+          img.src = entry.orig;
+        }
+      };
+      // Set src (if already loaded in browser cache, fade in immediately)
+      if (img.src === entry.thumb && img.complete && img.naturalWidth > 0) {
+        img.style.opacity = '1';
+      } else {
+        img.src = entry.thumb;
+      }
+    };
+
+    if (photoCache[sp] && photoCache[sp].thumb) {
+      applyEntry(photoCache[sp]);
+    } else {
+      ensureAllPhotoUrls().then(() => {
+        if (photoCache[sp]) applyEntry(photoCache[sp]);
+      });
+    }
   }
 
   function speakAnimal(sp) {
@@ -759,27 +782,17 @@
   function installOverrides() {
     if (typeof window.paintPortrait !== 'function') return;
 
-    // 1. Upgrade paintPortrait globally (covers Collection Grid, Detail Card, Encyclopedia, Quiz & Finale)
+    // Warm all 41 photo URLs in 2 fast batched API requests on startup
+    ensureAllPhotoUrls();
+
+    // 1. Upgrade paintPortrait globally (Collection Grid, Detail Card, Encyclopedia, Quiz & Finale)
     const origPaintPortrait = window.paintPortrait;
     window.paintPortrait = function (cv, sp) {
-      cv.__animalSp = sp;
-      // Draw original vector illustration immediately as offline/loading fallback
       try { origPaintPortrait(cv, sp); } catch (_) {}
-
-      const cached = imgCache.get(sp);
-      if (cached) {
-        drawCoverImage(cv, cached, sp);
-        return;
-      }
-
-      loadPhotoImage(sp).then((img) => {
-        if (img && cv.__animalSp === sp) {
-          drawCoverImage(cv, img, sp);
-        }
-      });
+      attachRealPhoto(cv, sp);
     };
 
-    // 2. Upgrade openAnimalCard with full educational field-guide layout + read-aloud
+    // 2. Upgrade openAnimalCard with real photo + educational field guide + read-aloud
     window.openAnimalCard = function (sp) {
       const old = document.getElementById('animal-card');
       if (old) old.remove();
@@ -794,10 +807,10 @@
       ov.style.cssText = 'position:fixed;inset:0;z-index:96;display:flex;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:rgba(8,5,3,0.86);backdrop-filter:blur(6px);overflow-y:auto;touch-action:pan-y';
       ov.innerHTML = `
         <div style="width:min(680px,100%);max-height:92dvh;overflow-y:auto;background:linear-gradient(180deg,#23170d,#150e08);border:1px solid rgba(214,170,110,0.45);border-radius:18px;box-shadow:0 24px 64px rgba(0,0,0,0.75)">
-          <div style="position:relative;background:#0e0905">
-            <canvas width="680" height="360" style="display:block;width:100%;height:auto;max-height:42dvh;object-fit:cover"></canvas>
-            <button id="ac-speak" type="button" style="position:absolute;left:12px;bottom:12px;padding:6px 12px;border-radius:999px;border:1px solid rgba(253,230,138,0.5);background:rgba(18,12,7,0.78);color:#fde68a;font:700 12px Inter,system-ui,sans-serif;cursor:pointer">${speakTxt}</button>
-            <button id="ac-close" type="button" style="position:absolute;right:12px;top:12px;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,0.35);background:rgba(18,12,7,0.78);color:#fff;font:700 12px Inter,system-ui,sans-serif;cursor:pointer">${closeTxt} ✕</button>
+          <div style="position:relative;background:#0e0905;overflow:hidden;aspect-ratio:16/9;max-height:42dvh;width:100%">
+            <canvas width="680" height="382" style="display:block;width:100%;height:100%"></canvas>
+            <button id="ac-speak" type="button" style="position:absolute;left:12px;bottom:12px;z-index:3;padding:6px 12px;border-radius:999px;border:1px solid rgba(253,230,138,0.5);background:rgba(18,12,7,0.78);color:#fde68a;font:700 12px Inter,system-ui,sans-serif;cursor:pointer">${speakTxt}</button>
+            <button id="ac-close" type="button" style="position:absolute;right:12px;top:12px;z-index:3;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,0.35);background:rgba(18,12,7,0.78);color:#fff;font:700 12px Inter,system-ui,sans-serif;cursor:pointer">${closeTxt} ✕</button>
           </div>
           <div style="padding:14px 18px 18px;text-align:center">
             <div style="font-family:'Rubik Dirt',Impact,sans-serif;font-size:clamp(22px,4vw,30px);color:#fde68a;line-height:1.15">${displayName}</div>
@@ -847,10 +860,10 @@
           <div style="font-size:12px;letter-spacing:.08em;color:#d6aa6e;margin-top:3px">${subTxt}</div>
         </div>
         <div id="enc-card" style="width:min(700px,100%);background:linear-gradient(180deg,#23170d,#150e08);border:1px solid rgba(214,170,110,0.42);border-radius:16px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,0.7)">
-          <div style="position:relative;background:#0e0905">
-            <canvas id="enc-photo" width="700" height="360" style="display:block;width:100%;height:auto;max-height:40dvh;object-fit:cover"></canvas>
-            <span id="enc-badge" style="position:absolute;left:12px;top:12px;font-size:10px;font-weight:800;padding:3px 9px;border-radius:999px;background:#16a34a;color:#fff;display:none"></span>
-            <button id="enc-speak" type="button" style="position:absolute;left:12px;bottom:12px;padding:6px 12px;border-radius:999px;border:1px solid rgba(253,230,138,0.5);background:rgba(18,12,7,0.78);color:#fde68a;font:700 12px Inter,system-ui,sans-serif;cursor:pointer">${speakTxt}</button>
+          <div style="position:relative;background:#0e0905;overflow:hidden;aspect-ratio:16/9;max-height:40dvh;width:100%">
+            <canvas id="enc-photo" width="700" height="394" style="display:block;width:100%;height:100%"></canvas>
+            <span id="enc-badge" style="position:absolute;left:12px;top:12px;z-index:3;font-size:10px;font-weight:800;padding:3px 9px;border-radius:999px;background:#16a34a;color:#fff;display:none"></span>
+            <button id="enc-speak" type="button" style="position:absolute;left:12px;bottom:12px;z-index:3;padding:6px 12px;border-radius:999px;border:1px solid rgba(253,230,138,0.5);background:rgba(18,12,7,0.78);color:#fde68a;font:700 12px Inter,system-ui,sans-serif;cursor:pointer">${speakTxt}</button>
           </div>
           <div style="padding:12px 16px 14px;text-align:center">
             <div id="enc-name" style="font-family:'Rubik Dirt',Impact,sans-serif;font-size:clamp(20px,3.6vw,28px);color:#fde68a;line-height:1.15"></div>
@@ -883,9 +896,6 @@
         badge.style.display = collected ? 'inline-block' : 'none';
 
         window.paintPortrait(ov.querySelector('#enc-photo'), sp);
-        // Preload adjacent photos for instant browsing
-        loadPhotoImage(list[(i + 1) % list.length]);
-        loadPhotoImage(list[(i - 1 + list.length) % list.length]);
       };
 
       const prev = () => { i = (i - 1 + list.length) % list.length; show(); };
@@ -902,7 +912,6 @@
       };
       document.addEventListener('keydown', onKey);
 
-      // Touch swipe support on the card
       let touchX = 0;
       const card = ov.querySelector('#enc-card');
       card.addEventListener('touchstart', (e) => { touchX = e.changedTouches[0].clientX; }, { passive: true });
@@ -927,11 +936,6 @@
         openUpgradedEncyclopedia();
       }, true);
     }
-
-    // Background-warm a few signature Australian animal photos after startup
-    setTimeout(() => {
-      ['kangaroo', 'koala', 'croc', 'platypus', 'wombat', 'quokka'].forEach(loadPhotoImage);
-    }, 2500);
   }
 
   if (document.readyState === 'loading') {
