@@ -130,6 +130,12 @@
         .ctl-opt { padding: 10px 18px; border-radius: 999px; font: 700 14px Inter, system-ui, sans-serif; color: #fde68a; background: rgba(0,0,0,0.3); border: 1px solid #b45309; cursor: pointer; touch-action: manipulation; }
         .ctl-opt:hover { color: #fff; }
         .ctl-opt.sel { background: #d97706; border-color: #fbbf24; color: #fff; box-shadow: 0 0 14px rgba(217, 119, 6, 0.55); }
+        /* Graphics choice on the start screen and in the settings */
+        .gfx-pick { margin-top: 16px; display: inline-flex; gap: 4px; padding: 4px; border-radius: 16px; background: rgba(0,0,0,0.45); border: 1px solid rgba(214,170,110,0.35); }
+        .gfx-opt { display: inline-flex; align-items: center; gap: 8px; padding: 9px 20px; border-radius: 12px; font: 800 14px Inter, system-ui, sans-serif; letter-spacing: 0.06em; color: rgba(253,230,138,0.75); background: transparent; border: 1px solid transparent; cursor: pointer; touch-action: manipulation; transition: color .15s, background .15s; }
+        .gfx-opt:hover { color: #fff; }
+        .gfx-opt.sel { background: #d97706; border-color: #fbbf24; color: #fff; }
+        .gfx-opt.gfx-ultra.sel { background: linear-gradient(100deg, #0e7490, #2563eb 55%, #7c3aed); border-color: #a5f3fc; box-shadow: 0 0 22px rgba(56,189,248,0.55); }
         /* Docked HUD: slim panels pinned to the screen edges so the battlefield stays clear */
         .dock { position: absolute; display: flex; flex-direction: column; gap: 4px; pointer-events: none; }
         .dock > * { pointer-events: auto; }
@@ -155,9 +161,10 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Gungang 2D">
-    <link rel="stylesheet" href="./pwa.css?v=50">
-    <script defer src="./pwa.js?v=50"></script>
-    <script defer src="./animals-v49.js?v=50"></script>
+    <link rel="stylesheet" href="./pwa.css?v=51">
+    <script defer src="./pwa.js?v=51"></script>
+    <script defer src="./animals-v49.js?v=51"></script>
+    <script defer src="./ultra.js?v=51"></script>
 <!-- PWA-END -->
 </head>
 <body class="text-white">
@@ -254,7 +261,7 @@
     <div id="main-menu" class="ui-layer interactive bg-black/95 flex flex-col items-center justify-center p-6 text-center z-50">
         <h1 class="title-font text-5xl md:text-7xl text-blue-500 mb-2 drop-shadow-[0_0_20px_rgba(59,130,246,0.9)] tracking-wider">GUNGANG GINGANG</h1>
         <h2 class="title-font text-2xl md:text-3xl text-gray-400 mb-1 font-bold tracking-widest">The Nuga Quest (2D)</h2>
-        <div id="game-version" class="mb-5 text-xs font-bold tracking-widest text-amber-300/70" style="letter-spacing:.18em">Version 50</div>
+        <div id="game-version" class="mb-5 text-xs font-bold tracking-widest text-amber-300/70" style="letter-spacing:.18em">Version 51</div>
         <div class="glass-panel max-w-xl text-left px-6 py-4 rounded-xl border-l-4 border-blue-500 mb-6 text-sm md:text-base text-gray-300 shadow-2xl">
             <p data-i18n-html>You are the <strong>Kid King</strong> of the Blue Gungarians. The treacherous <strong>Jie</strong> stole all but one <strong>Nuga Worm</strong>. March across every Australian state and territory, smash the rival tribes' bases, win back the seven worms, and follow their trail to Doncaster, Melbourne.</p>
         </div>
@@ -263,6 +270,10 @@
                 ENTER BATTLE
             </button>
             <button id="fullscreen-btn" class="icon-btn big" title="Full screen" aria-label="Full screen">⛶</button>
+        </div>
+        <div class="gfx-pick" role="radiogroup" aria-label="Graphics">
+            <button class="gfx-opt" data-gfx="classic" role="radio" title="Classic graphics: the original look"><span class="gfx-ico">🎨</span><span class="gfx-name">Classic</span></button>
+            <button class="gfx-opt gfx-ultra" data-gfx="ultra" role="radio" title="Ultra graphics: living landscapes, real shadows, weather and effects"><span class="gfx-ico">✨</span><span class="gfx-name">ULTRA</span></button>
         </div>
         <div class="menu-rows">
             <div class="ctl-row" role="radiogroup" aria-label="Controls">
@@ -394,6 +405,10 @@ for (const fn of ['fillText', 'strokeText', 'measureText']) {
     const orig = CanvasRenderingContext2D.prototype[fn];
     CanvasRenderingContext2D.prototype[fn] = function (t, ...a) { return orig.call(this, lang === 'en' ? t : tr(String(t)), ...a); };
 }
+for (const [k, m] of Object.entries({
+    'zh-Hans': { 'Classic': '经典', 'ULTRA': '极致', 'Classic graphics: the original look': '经典画面：原来的风格', 'Ultra graphics: living landscapes, real shadows, weather and effects': '极致画面：生动的地貌、真实阴影、天气与特效' },
+    'zh-Hant': { 'Classic': '經典', 'ULTRA': '極致', 'Classic graphics: the original look': '經典畫面：原來的風格', 'Ultra graphics: living landscapes, real shadows, weather and effects': '極致畫面：生動的地貌、真實陰影、天氣與特效' }
+})) if (I18N[k] && I18N[k].exact) Object.assign(I18N[k].exact, m);
 function applyLanguage() {
     if (lang !== 'en') _trEverSwitched = true;
     document.documentElement.lang = lang === 'en' ? 'en' : lang === 'zh-Hans' ? 'zh-CN' : 'zh-TW';
@@ -474,10 +489,27 @@ applyLanguage();
             return { x: (2 * sy + sx) / 2, y: (2 * sy - sx) / 2 };
         }
 
+        // ---------- Graphics mode: 'classic' (the original art) or 'ultra' (ultra.js). Classic drawing code is unchanged. ----------
+        const GFX_KEY = 'gungang_gfx';
+        let gfxMode = (() => { try { return localStorage.getItem(GFX_KEY) === 'ultra' ? 'ultra' : 'classic'; } catch (_) { return 'classic'; } })();
+        let bodyOnly = false;     // true while Ultra draws a unit's body: it paints its own shadows, rings and name tags
+        function ultraOn() { return gfxMode === 'ultra' && !!window.Ultra && window.Ultra.ready; }
+        function setGfxMode(m) {
+            gfxMode = m === 'ultra' ? 'ultra' : 'classic';
+            try { localStorage.setItem(GFX_KEY, gfxMode); } catch (_) {}
+            document.querySelectorAll('.gfx-opt').forEach(b => { const on = b.dataset.gfx === gfxMode; b.classList.toggle('sel', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); });
+            document.body.classList.toggle('ultra', gfxMode === 'ultra');
+            if (window.Ultra) window.Ultra.modeChanged();
+            resizeCanvas();
+        }
+
         // Canvas Setup
+        let viewW = 0, viewH = 0;     // size of the view in CSS pixels
         function resizeCanvas() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
+            viewW = window.innerWidth; viewH = window.innerHeight;
+            const q = ultraOn() ? Ultra.pixelScale() : 1;
+            canvas.width = Math.round(viewW * q); canvas.height = Math.round(viewH * q);
+            if (q !== 1) ctx.setTransform(q, 0, 0, q, 0, 0);
         }
         window.addEventListener('resize', resizeCanvas);
         resizeCanvas();
@@ -1204,11 +1236,11 @@ applyLanguage();
         // Keep a world point inside the visible screen area (around the camera)
         function inView(v, margin = 0) {
             const c = toIso(camera.x, camera.y), p = toIso(v.x, v.y);
-            return Math.abs(p.x - c.x) <= canvas.width / 2 - margin && Math.abs(p.y - c.y) <= canvas.height / 2 - margin;
+            return Math.abs(p.x - c.x) <= viewW / 2 - margin && Math.abs(p.y - c.y) <= viewH / 2 - margin;
         }
         function clampToView(v, mx = 40, my = 60) {
             const c = toIso(camera.x, camera.y), p = toIso(v.x, v.y);
-            const hw = Math.max(60, canvas.width / 2 - mx), hh = Math.max(60, canvas.height / 2 - my);
+            const hw = Math.max(60, viewW / 2 - mx), hh = Math.max(60, viewH / 2 - my);
             const dx = Math.max(-hw, Math.min(hw, p.x - c.x)), dy = Math.max(-hh, Math.min(hh, p.y - c.y));
             if (dx !== p.x - c.x || dy !== p.y - c.y) { const w = fromIso(c.x + dx, c.y + dy); v.x = w.x; v.y = w.y; }
             return v;
@@ -1217,7 +1249,7 @@ applyLanguage();
         // Same bounds clampToView uses
         function insideViewBox(v, mx = 40, my = 60) {
             const c = toIso(camera.x, camera.y), p = toIso(v.x, v.y);
-            const hw = Math.max(60, canvas.width / 2 - mx), hh = Math.max(60, canvas.height / 2 - my);
+            const hw = Math.max(60, viewW / 2 - mx), hh = Math.max(60, viewH / 2 - my);
             return Math.abs(p.x - c.x) <= hw && Math.abs(p.y - c.y) <= hh;
         }
 
@@ -1734,7 +1766,7 @@ applyLanguage();
 
         // ---------- Skyline on the horizon: each state's capital (or Brisbane for QLD, Melbourne for the finale) ----------
         const _horizonCache = {};
-        function horizonHeight() { return Math.round(Math.max(92, Math.min(150, canvas.height * 0.17))); }
+        function horizonHeight() { return Math.round(Math.max(92, Math.min(150, viewH * 0.17))); }
         function paintSkyline(key, W, H, sky) {
             const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
             const c = cv.getContext('2d');
@@ -1890,14 +1922,14 @@ applyLanguage();
             return;   // city skylines removed: they didn't blend with the game's look
             if (isIslandMode || gameState === 'menu' || gameState === 'ending') return;
             const R = region(); if (!R || !R.skyline) return;
-            const H = horizonHeight(), W = Math.round(canvas.width * 1.08);
+            const H = horizonHeight(), W = Math.round(viewW * 1.08);
             const key = R.skyline + ':' + W + 'x' + H;
             const img = _horizonCache[key] || (_horizonCache[key] = paintSkyline(R.skyline, W, H, R.sky));
-            const off = Math.max(-(W - canvas.width), Math.min(0, -(W - canvas.width) / 2 - camera.x * 0.06));
+            const off = Math.max(-(W - viewW), Math.min(0, -(W - viewW) / 2 - camera.x * 0.06));
             ctx.drawImage(img, off, 0);
         }
         function drawSkyline(ctx) {
-            const W = canvas.width, H = canvas.height;
+            const W = viewW, H = viewH;
             const g = ctx.createLinearGradient(0, 0, 0, H);
             g.addColorStop(0, '#1e2a5a'); g.addColorStop(0.45, '#c2603a'); g.addColorStop(0.7, '#f2a65a'); g.addColorStop(1, '#f6c98a');
             ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
@@ -2397,7 +2429,7 @@ applyLanguage();
             return e;
         }
         function kingFigureHeight() { return player ? (player.radius / 9) * 1.35 * UNIT_DRAW_SCALE * 37 : 60; }
-        function isaacHeight() { return Math.min(10 * kingFigureHeight(), canvas.height * 0.58); }   // ten Kings tall, or as tall as the screen allows
+        function isaacHeight() { return Math.min(10 * kingFigureHeight(), viewH * 0.58); }   // ten Kings tall, or as tall as the screen allows
         const ISAAC_MUMBLES = ['Gungang... Gingang...', 'Gungang Gingang...', 'mmm... Gungang...', 'Gingang... zzz'];
         const ISAAC_ANGRY = ["Don't you dare destroy my favourite school!", 'GUNGANG GINGANG!!', "Don't you dare destroy my favourite school!", 'My school!!'];
         function isaacUpdate(e, dt) {
@@ -2728,7 +2760,7 @@ applyLanguage();
         function drawLapis(ctx, e) {
             const p = toIso(e.pos.x, e.pos.y), H = giantHeight(e) / UNIT_DRAW_SCALE, t = Date.now() * 0.001;
             ctx.save(); ctx.translate(p.x, p.y);
-            ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(0, 0, H * 0.2, H * 0.07, 0, 0, Math.PI * 2); ctx.fill();
+            if (!bodyOnly) { ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(0, 0, H * 0.2, H * 0.07, 0, 0, Math.PI * 2); ctx.fill(); }
             drawLapisFigure(ctx, H, { t, sway: Math.sin(t) * 0.02, strike: Math.sin((e.attackAnim || 0) * Math.PI), throwA: Math.sin((e.throwAnim || 0) * Math.PI) });
             if (e.hitFlash > 0) { ctx.globalAlpha = 0.25; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(0, -H * 0.5, H * 0.2, H * 0.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1; }
             ctx.restore();
@@ -2825,7 +2857,7 @@ applyLanguage();
         function drawIsaac(ctx, e) {
             const p = toIso(e.pos.x, e.pos.y), H = isaacHeight() / UNIT_DRAW_SCALE, t = Date.now() * 0.001;
             ctx.save(); ctx.translate(p.x, p.y);
-            ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(0, 0, H * 0.2, H * 0.07, 0, 0, Math.PI * 2); ctx.fill();
+            if (!bodyOnly) { ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(0, 0, H * 0.2, H * 0.07, 0, 0, Math.PI * 2); ctx.fill(); }
             const screenDir = Math.cos(Math.atan2((Math.cos(e.angle || 0) + Math.sin(e.angle || 0)) / 2, Math.cos(e.angle || 0) - Math.sin(e.angle || 0)));
             const talking = e.mumbleAge < 2.2;
             drawIsaacFigure(ctx, H, { sway: Math.sin(t * 1.3) * 0.035, face: screenDir >= 0 ? 1 : -1, kick: Math.sin((e.attackAnim || 0) * Math.PI), kickSide: e.kickDir ? (toIso(e.kickDir.x, e.kickDir.y).x >= 0 ? 1 : -1) : 1, mouth: talking ? 0.5 + 0.5 * Math.sin(t * 9) : 0.1, t, anger: e.anger || 0 });
@@ -3220,7 +3252,7 @@ applyLanguage();
             const copy = sel => [...document.querySelectorAll(sel)].map(b => `<button class="ctl-opt icon set-${b.classList.contains('lang-opt') ? 'lang' : b.classList.contains('diff-opt') ? 'diff' : 'ctl'}" data-src="${b.id || ''}" data-lang="${b.dataset.lang || ''}" data-diff="${b.dataset.diff || ''}" title="${b.title}">${b.innerHTML}</button>`).join('');
             ov.innerHTML = `<div style="background:#1a110a;border:1px solid rgba(214,170,110,0.4);border-radius:18px;padding:18px 20px;min-width:min(360px,100%);text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6)">
                 <div style="font-family:'Rubik Dirt',Impact,sans-serif;font-size:26px;color:#fde68a;margin-bottom:6px">⚙</div>
-                ${row(copy('.lang-opt'))}${row(copy('.diff-opt'))}${row(copy('#ctl-mouse, #ctl-touch'))}
+                ${row(`<div class="gfx-pick" style="margin-top:0">${[...document.querySelectorAll('#main-menu .gfx-opt')].map(b => b.outerHTML).join('')}</div>`)}${row(copy('.lang-opt'))}${row(copy('.diff-opt'))}${row(copy('#ctl-mouse, #ctl-touch'))}
                 ${row(`<button class="ctl-opt icon" id="set-sfx" title="Sound effects">🔊</button><button class="ctl-opt icon" id="set-music" title="Music">🎵</button><button class="ctl-opt icon randmap-opt" id="set-randmap" title="Random map each time">🎲</button>`)}
                 ${row(`<button class="ctl-opt icon" id="set-menu" title="Back to start menu">🏠</button><button class="ctl-opt icon" id="set-close" title="Resume" style="background:#2563eb;border-color:#93c5fd;color:#fff">▶</button>`)}
             </div>`;
@@ -3234,6 +3266,7 @@ applyLanguage();
                 mu.textContent = musicOn ? '🎵' : '🚫'; mu.classList.toggle('sel', musicOn);
                 ov.querySelector('#set-randmap').classList.toggle('sel', randomMap);
             };
+            ov.querySelectorAll('.gfx-opt').forEach(b => b.onclick = () => setGfxMode(b.dataset.gfx));
             ov.querySelectorAll('.set-lang').forEach(b => b.onclick = () => { document.querySelector(`.lang-opt[data-lang="${b.dataset.lang}"]`).click(); sync(); });
             ov.querySelectorAll('.set-diff').forEach(b => b.onclick = () => { document.querySelector(`.diff-opt[data-diff="${b.dataset.diff}"]`).click(); sync(); });
             ov.querySelectorAll('.set-ctl').forEach(b => b.onclick = () => { document.getElementById(b.dataset.src).click(); sync(); });
@@ -3494,14 +3527,14 @@ applyLanguage();
             const sa = Math.atan2((vX + vY) / 2, vX - vY);
             ctx.save(); ctx.translate(iso.x, iso.y);
             const hpFrac = Math.max(0, e.hp / e.maxHp);
-            if (e.type === 'friendly') {
+            if (e.type === 'friendly' && !bodyOnly) {
                 // yours: a blue ring on the ground under it
                 ctx.strokeStyle = 'rgba(59,130,246,0.9)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(0, 1, e.radius * 1.6, e.radius * 0.7, 0, 0, Math.PI * 2); ctx.stroke();
             }
             if (e.vehicle === 'tank') {
                 const P = (x, y, z = 0) => { const c = Math.cos(ang), s2 = Math.sin(ang); const q = toIso(x * c - y * s2, x * s2 + y * c); return { x: q.x, y: q.y - z }; };
                 const poly = (pts, col) => { ctx.fillStyle = col; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath(); ctx.fill(); };
-                ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(0, 0, 34, 16, 0, 0, Math.PI * 2); ctx.fill();
+                if (!bodyOnly) { ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(0, 0, 34, 16, 0, 0, Math.PI * 2); ctx.fill(); }
                 for (const side of [-1, 1]) poly([P(-26, side * 14), P(26, side * 14), P(26, side * 9), P(-26, side * 9)].map(p => ({ x: p.x, y: p.y - 4 })), '#1f2210');
                 poly([P(-24, -11, 6), P(24, -11, 6), P(28, 0, 6), P(24, 11, 6), P(-24, 11, 6)], '#4b5320');
                 poly([P(-24, 11, 0), P(24, 11, 0), P(24, 11, 6), P(-24, 11, 6)], '#3a4118');
@@ -3514,7 +3547,7 @@ applyLanguage();
                 if (e.attackAnim > 0.6) { ctx.fillStyle = 'rgba(253,186,116,0.9)'; ctx.beginPath(); ctx.arc(bt.x, bt.y - 13, 7, 0, Math.PI * 2); ctx.fill(); }
                 ctx.translate(0, -30);
             } else if (e.vehicle === 'heli') {
-                ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.beginPath(); ctx.ellipse(0, 0, 22, 9, 0, 0, Math.PI * 2); ctx.fill();
+                if (!bodyOnly) { ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.beginPath(); ctx.ellipse(0, 0, 22, 9, 0, 0, Math.PI * 2); ctx.fill(); }
                 ctx.translate(0, -48 + Math.sin(Date.now() * 0.004) * 2);
                 ctx.save(); ctx.rotate(Math.cos(sa) >= 0 ? 0 : 0); ctx.scale(Math.cos(sa) >= 0 ? 1 : -1, 1);
                 ctx.fillStyle = '#3f4632'; ctx.beginPath(); ctx.ellipse(0, 0, 15, 7, 0, 0, Math.PI * 2); ctx.fill();
@@ -3533,7 +3566,7 @@ applyLanguage();
                 ctx.fillStyle = 'rgba(120,120,120,0.15)'; ctx.beginPath(); ctx.ellipse(0, -9, 27, 6, 0, 0, Math.PI * 2); ctx.fill();
                 ctx.translate(0, -16);
             } else if (e.vehicle === 'jet') {
-                ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.beginPath(); ctx.ellipse(0, 0, 26, 9, 0, 0, Math.PI * 2); ctx.fill();
+                if (!bodyOnly) { ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.beginPath(); ctx.ellipse(0, 0, 26, 9, 0, 0, Math.PI * 2); ctx.fill(); }
                 ctx.translate(0, -90);
                 ctx.rotate(sa);
                 // stealth fighter plan view: sharp nose, diamond wings, twin canted tails
@@ -3548,8 +3581,10 @@ applyLanguage();
             }
             else drawMachine(ctx, e, sa);
             // health bar
+            if (!bodyOnly) {
             ctx.fillStyle = '#111'; ctx.fillRect(-20, -6, 40, 4);
             ctx.fillStyle = '#ef4444'; ctx.fillRect(-20, -6, 40 * hpFrac, 4);
+            }
             ctx.restore();
         }
         // Side-view drawings of the older war machines, flipped to face the way they move. Leaves the context raised for the health bar.
@@ -3565,7 +3600,7 @@ applyLanguage();
                 ctx.strokeStyle = '#1c1917'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x - 9, y - 14); ctx.quadraticCurveTo(x - 14, y - 10, x - 13, y - 5); ctx.stroke();
             };
             const person = (x, y, col, hat) => { ctx.fillStyle = col; ctx.fillRect(x - 2.5, y - 12, 5, 9); ctx.fillStyle = '#f1c7a0'; ctx.beginPath(); ctx.arc(x, y - 15, 3, 0, Math.PI * 2); ctx.fill(); if (hat) { ctx.fillStyle = hat; ctx.fillRect(x - 3.5, y - 19, 7, 2.5); } };
-            ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(0, 0, e.radius * 1.5, e.radius * 0.6, 0, 0, Math.PI * 2); ctx.fill();
+            if (!bodyOnly) { ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(0, 0, e.radius * 1.5, e.radius * 0.6, 0, 0, Math.PI * 2); ctx.fill(); }
             ctx.save(); ctx.scale(f, 1);
             switch (e.vehicle) {
                 case 'mammoth': {
@@ -3964,7 +3999,7 @@ applyLanguage();
                     poly([P(x1, -w, z0), P(x1, w, z0), P(x1, w, z1), P(x1, -w, z1)], end);
                 };
                 ctx.save(); ctx.translate(iso.x, iso.y);
-                ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(0, 0, 36, 17, 0, 0, Math.PI * 2); ctx.fill();
+                if (!bodyOnly) { ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(0, 0, 36, 17, 0, 0, Math.PI * 2); ctx.fill(); }
                 // wheels
                 ctx.fillStyle = '#111';
                 for (const wx of [-16, 16]) for (const wy of [-12, 12]) { const w = P(wx, wy, 4); ctx.beginPath(); ctx.ellipse(w.x, w.y, 4.5, 3.5, 0, 0, Math.PI * 2); ctx.fill(); }
@@ -4809,8 +4844,8 @@ applyLanguage();
 
             ctx.save();
             ctx.translate(iso.x, iso.y);
-            if (!inWater && !inSea) oval(0, 0, e.radius * (sp === 'croc' || sp === 'goanna' || sp === 'snake' ? 2.2 : 1.3), e.radius * 0.5, 'rgba(0,0,0,0.3)');
-            if (tamed || enemyBeast) {
+            if (!bodyOnly && !inWater && !inSea) oval(0, 0, e.radius * (sp === 'croc' || sp === 'goanna' || sp === 'snake' ? 2.2 : 1.3), e.radius * 0.5, 'rgba(0,0,0,0.3)');
+            if (!bodyOnly && (tamed || enemyBeast)) {
                 ctx.strokeStyle = tamed ? 'rgba(96,165,250,0.9)' : 'rgba(239,68,68,0.9)'; ctx.lineWidth = 2;
                 ctx.beginPath(); ctx.ellipse(0, 0, e.radius * 1.6, e.radius * 0.7, 0, 0, Math.PI * 2); ctx.stroke();
             }
@@ -5272,7 +5307,7 @@ applyLanguage();
                                 kookaburra: { sc: 1.05, body: '#7c5a3a', head: '#ece2cf', chest: '#ece2cf', tail: '#8b5a2b' } }[sp];
                     const k = C.sc, flap = Math.sin(Date.now() * 0.03 + e.pos.x) * (moving || mv ? 1 : 0.35);
                     const alt = 24 + Math.sin(Date.now() * 0.003 + e.pos.y) * 3 - (mv === 'dive' ? hit * 18 : 0);
-                    oval(0, 0, 6 * k, 2 * k, 'rgba(0,0,0,0.22)');
+                    if (!bodyOnly) oval(0, 0, 6 * k, 2 * k, 'rgba(0,0,0,0.22)');
                     ctx.save(); ctx.translate(0, -alt); ctx.scale(k, k);
                     ctx.fillStyle = C.tail; ctx.beginPath(); ctx.moveTo(-5, 0); ctx.lineTo(-15, 3); ctx.lineTo(-14, 5); ctx.lineTo(-4, 2); ctx.fill();
                     if (sp === 'blacktoo') { ctx.fillStyle = '#dc2626'; ctx.fillRect(-13, 3, 4, 1.6); }
@@ -5300,7 +5335,7 @@ applyLanguage();
                 }
             }
 
-            if (inWater) {
+            if (inWater && !bodyOnly) {
                 // waterline: hide the submerged half
                 const wl = sp === 'croc' ? 48 : (sp === 'seaturtle' ? 22 : 16);
                 ctx.fillStyle = inSea ? (depth < 60 ? 'rgba(42,152,179,0.88)' : 'rgba(23,115,154,0.9)') : 'rgba(36, 95, 107, 0.88)';
@@ -5311,7 +5346,7 @@ applyLanguage();
             ctx.restore();
 
             // Name tag for wild animals
-            if (e.type === 'wild') {
+            if (e.type === 'wild' && !bodyOnly) {
                 ctx.font = '600 9px Inter, system-ui, sans-serif';
                 ctx.textAlign = 'center';
                 ctx.fillStyle = A.aggro ? 'rgba(254, 202, 202, 0.85)' : 'rgba(245, 235, 215, 0.8)';
@@ -5505,7 +5540,7 @@ applyLanguage();
                 const t = form;
                 const isBlue = isBlueSide(this);
                 const TC = armoured ? { a: '#3f4652', b: '#38bdf8', c: '#2b3038' } : (isBlue ? { a: '#1e40af', b: '#2563eb', c: '#1e3a8a' } : { a: '#991b1b', b: '#dc2626', c: '#7f1d1d' });   // robots: graphite with amber lights
-                if (this.origType && this.origType !== this.type) {
+                if (!bodyOnly && this.origType && this.origType !== this.type) {
                     // a convert: a ring at its feet in its new side's colour
                     ctx.save(); ctx.strokeStyle = isBlue ? 'rgba(59, 130, 246, 0.95)' : 'rgba(239, 68, 68, 0.95)'; ctx.lineWidth = 2.6;
                     ctx.fillStyle = isBlue ? 'rgba(59, 130, 246, 0.22)' : 'rgba(239, 68, 68, 0.22)';
@@ -5518,10 +5553,12 @@ applyLanguage();
                 ctx.save();
                 ctx.translate(iso.x, iso.y);
 
+                if (!bodyOnly) {
                 ctx.fillStyle = 'rgba(0,0,0,0.35)';
                 ctx.beginPath(); ctx.ellipse(0, 0, 5 * s, 2.3 * s, 0, 0, Math.PI * 2); ctx.fill();
+                }
 
-                if (t === 'player' && isEmpowered) {
+                if (!bodyOnly && t === 'player' && isEmpowered) {
                     // the golden glow comes only with Supreme Armour
                     const pulse = 0.5 + 0.5 * Math.sin(now * 0.005);
                     // golden halo on the ground
@@ -5536,7 +5573,7 @@ applyLanguage();
                     g2.addColorStop(0, `rgba(254, 240, 138, ${0.32 + 0.15 * pulse})`); g2.addColorStop(1, 'rgba(254, 240, 138, 0)');
                     ctx.fillStyle = g2; ctx.beginPath(); ctx.ellipse(0, -16 * s, 13 * s, 22 * s, 0, 0, Math.PI * 2); ctx.fill();
                 }
-                if (this.isBoss) {
+                if (this.isBoss && !bodyOnly) {
                     const pulse = 0.5 + 0.5 * Math.sin(now * 0.008);
                     ctx.strokeStyle = isBlue ? `rgba(59,130,246,${0.35 + 0.45 * pulse})` : `rgba(220,38,38,${0.35 + 0.45 * pulse})`;
                     ctx.lineWidth = 3;
@@ -6019,7 +6056,7 @@ applyLanguage();
                 }
                 ctx.restore();
 
-                if (t === 'player') {
+                if (t === 'player' && !bodyOnly) {
                     // bobbing silver marker over the King's head
                     ctx.shadowBlur = 0;
                     const by = headY - 14 * s + Math.sin(now * 0.004) * 2;
@@ -7129,7 +7166,7 @@ applyLanguage();
         }
         function screenToWorld(mx, my) {
             const isoCam = toIso(camera.x, camera.y);
-            return fromIso(mx + isoCam.x - canvas.width / 2, my + isoCam.y - canvas.height / 2);
+            return fromIso(mx + isoCam.x - viewW / 2, my + isoCam.y - viewH / 2);
         }
         let hoverScreen = null;
         canvas.addEventListener('pointermove', e => { const r = canvas.getBoundingClientRect(); hoverScreen = { x: e.clientX - r.left, y: e.clientY - r.top }; });
@@ -7281,8 +7318,8 @@ applyLanguage();
             
             // Map screen coords to world coords via inverse isometric projection
             const isoCam = toIso(camera.x, camera.y);
-            const screenWorldX = mouseX + isoCam.x - canvas.width / 2;
-            const screenWorldY = mouseY + isoCam.y - canvas.height / 2;
+            const screenWorldX = mouseX + isoCam.x - viewW / 2;
+            const screenWorldY = mouseY + isoCam.y - viewH / 2;
             const worldPos = fromIso(screenWorldX, screenWorldY);
             
             const worldX = worldPos.x;
@@ -7324,8 +7361,8 @@ applyLanguage();
                 const mouseY = e.clientY - rect.top;
                 
                 const isoCam = toIso(camera.x, camera.y);
-                const screenWorldX = mouseX + isoCam.x - canvas.width / 2;
-                const screenWorldY = mouseY + isoCam.y - canvas.height / 2;
+                const screenWorldX = mouseX + isoCam.x - viewW / 2;
+                const screenWorldY = mouseY + isoCam.y - viewH / 2;
                 const worldPos = fromIso(screenWorldX, screenWorldY);
                 
                 player.dest.x = worldPos.x;
@@ -7351,7 +7388,7 @@ applyLanguage();
         }
         function entScreen(ent) {
             const c = toIso(camera.x, camera.y), i = toIso(ent.pos.x, ent.pos.y);
-            return { x: i.x - c.x + canvas.width / 2, y: i.y - c.y + canvas.height / 2 };
+            return { x: i.x - c.x + viewW / 2, y: i.y - c.y + viewH / 2 };
         }
         function isHostile(t) { return t instanceof Entity ? t.type !== 'friendly' && t.type !== 'player' : !t.isPlayer; }
         function commandCandidates() {
@@ -7584,6 +7621,8 @@ applyLanguage();
             try { localStorage.setItem(DIFF_KEY, String(difficulty)); } catch (_) {}
         }
         document.querySelectorAll('.diff-opt').forEach(b => b.addEventListener('click', () => { difficulty = +b.dataset.diff; applyDifficulty(); }));
+        document.querySelectorAll('.gfx-opt').forEach(b => b.addEventListener('click', () => setGfxMode(b.dataset.gfx)));
+        setGfxMode(gfxMode);
         applyDifficulty();
         (function setupJoystick() {
             const joy = document.getElementById('joy'), knob = document.getElementById('joy-knob'), R = 46;
@@ -8308,7 +8347,7 @@ applyLanguage();
         function drawEndingScene(ctx, dt) {
             endingTime += dt;
             ctx.save();
-            ctx.translate(canvas.width / 2, canvas.height / 2 + 100); // Shift down for UI
+            ctx.translate(viewW / 2, viewH / 2 + 100); // Shift down for UI
             
             // Draw Throne
             ctx.fillStyle = '#b45309'; // Bronze/Gold
@@ -8390,8 +8429,8 @@ applyLanguage();
             // Clear screen
             ctx.fillStyle = isIslandMode ? '#0369a1' : '#120c07';
             if (gameState === 'ending') ctx.fillStyle = '#451a03'; // Warm feast hall background
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-            if (isCity()) { ctx.fillStyle = '#3d4a2c'; ctx.fillRect(0, 0, canvas.width, canvas.height); }
+            ctx.fillRect(0, 0, viewW, viewH);
+            if (isCity()) { ctx.fillStyle = '#3d4a2c'; ctx.fillRect(0, 0, viewW, viewH); }
 
             if (gameState === 'ending') {
                 drawEndingScene(ctx, dt);
@@ -8536,13 +8575,15 @@ applyLanguage();
                 }
             } else if (gameState === 'transitioning') {
                 ctx.fillStyle = `rgba(255,255,255,${cameraShake/100})`;
-                ctx.fillRect(0,0,canvas.width,canvas.height);
+                ctx.fillRect(0,0,viewW,viewH);
             }
+
+            if (ultraOn()) { Ultra.render(timestamp, dt); return; }
 
             // Draw World
             ctx.save();
             const isoCam = toIso(camera.x, camera.y);
-            ctx.translate(-isoCam.x + canvas.width / 2, -isoCam.y + canvas.height / 2);
+            ctx.translate(-isoCam.x + viewW / 2, -isoCam.y + viewH / 2);
 
             // Ground/Environment
             if (isCity()) {
@@ -8608,7 +8649,7 @@ applyLanguage();
                 if (timeMachine) renderQueue.push({ isoY: toIso(timeMachine.x, timeMachine.y).y, draw: () => drawTimeMachine(ctx, timeMachine) });
             }
             if (!isIslandMode && !isCity()) {
-                const halfW = canvas.width / 2 + 80, halfH = canvas.height / 2 + 120;
+                const halfW = viewW / 2 + 80, halfH = viewH / 2 + 120;
                 for (const t of jungleTrees) {
                     if (hasSea() && seaDepth(t.x, t.y) > -70) continue;
                     const ti = toIso(t.x, t.y);
@@ -8618,13 +8659,13 @@ applyLanguage();
             }
             if (!isIslandMode && !(region() && region().tree === 'pine')) for (const pm of palms) {   // no palm trees in Tasmania
                 const pi = toIso(pm.x, pm.y);
-                if (Math.abs(pi.x - isoCam.x) > canvas.width / 2 + 80 || Math.abs(pi.y - isoCam.y) > canvas.height / 2 + 120) continue;
+                if (Math.abs(pi.x - isoCam.x) > viewW / 2 + 80 || Math.abs(pi.y - isoCam.y) > viewH / 2 + 120) continue;
                 renderQueue.push({ isoY: pi.y, draw: () => drawPalm(ctx, pm, timestamp) });
             }
             boats.forEach(b => renderQueue.push({ isoY: cityDepth(b.pos.x, b.pos.y, toIso(b.pos.x, b.pos.y).y), draw: () => b.draw(ctx) }));
             obstacles.forEach(o => renderQueue.push({ isoY: toIso(o.pos.x, o.pos.y).y, draw: () => o.draw(ctx) }));
             // skip anything off-screen (with room for tall units and aircraft drawn above their ground point)
-            const cullW = canvas.width / 2 + 120, cullTop = canvas.height / 2 + 60, cullBottom = canvas.height / 2 + 220;
+            const cullW = viewW / 2 + 120, cullTop = viewH / 2 + 60, cullBottom = viewH / 2 + 220;
             const queueIfVisible = (pos, drawFn) => {
                 const ip = toIso(pos.x, pos.y), dy = ip.y - isoCam.y;
                 if (Math.abs(ip.x - isoCam.x) > cullW || dy < -cullTop || dy > cullBottom) return;

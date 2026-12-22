@@ -1,11 +1,20 @@
 # Gungang Gingang 2D: The Nuga Quest（努加之旅 2D）
 
-> **Version 49** · HTML5 2D 等距视角即时战略 / 澳大利亚野生动物科普冒险游戏（支持 PWA 安装与离线游玩）  
+> **Version 51** · HTML5 2D 等距视角即时战略 / 澳大利亚野生动物科普冒险游戏（支持 PWA 安装与离线游玩）  
 > A 2D isometric RTS & Australian wildlife educational adventure game (installable PWA with offline support).
 
 ---
 
-## 🆕 v49 更新内容 | What's New in v49
+## 🆕 v51 更新内容 | What's New in v51
+
+- **✨ ULTRA 画质模式**：开始界面（以及游戏内 ⚙️ 设置）可在 **🎨 经典 / ✨ ULTRA** 之间随时切换，选择会自动保存。经典画面完整保留、默认启用。
+  **Ultra graphics**: pick **🎨 Classic / ✨ ULTRA** on the start screen or in ⚙️ settings at any time; the choice is remembered. The classic look is untouched and stays the default.
+  - 实时着色的大地、河流与海浪，真实投影，各州专属天气与光线 | Shader-lit ground, rivers and surf, real cast shadows, weather and light for every state
+  - 重新绘制的国王、士兵、部落与十个时代的敌军，以及全新武器、爆炸与挥砍特效 | Redrawn King, soldiers, tribes and all ten eras, with new weapon, explosion and swing effects
+  - 高分屏清晰渲染；设备吃力时自动降低画质 | Sharp on high-resolution screens; quality steps down by itself if a device struggles
+  - 代码位于 `ultra.js`，只负责绘制，不改变玩法 | Lives in `ultra.js`: drawing only, no gameplay changes
+
+## v49 更新内容 | What's New in v49
 
 - **📸 41 种澳洲动物真实野生摄影图鉴**：将动物百科、收集图鉴、动物详情卡、丛林知识问答与结局幻灯片中的像素缩放小人全部升级为**真实野生动物高清照片**（并支持离线缓存与断网回退）。
 - **📚 完整双语科普卡片**：为全部 41 种澳大利亚动物补充了拉丁学名、生物分类、IUCN 保护级别、体型与食性、栖息地分布以及趣味科普冷知识（支持 English / 简体中文 / 繁體中文）。
