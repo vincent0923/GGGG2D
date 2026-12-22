@@ -1,11 +1,26 @@
 # Gungang Gingang 2D: The Nuga Quest（努加之旅 2D）
 
-> **Version 51** · HTML5 2D 等距视角即时战略 / 澳大利亚野生动物科普冒险游戏（支持 PWA 安装与离线游玩）  
+> **Version 52** · HTML5 2D 等距视角即时战略 / 澳大利亚野生动物科普冒险游戏（支持 PWA 安装与离线游玩）  
 > A 2D isometric RTS & Australian wildlife educational adventure game (installable PWA with offline support).
 
 ---
 
-## 🆕 v51 更新内容 | What's New in v51
+## 🆕 v52 更新内容 | What's New in v52
+
+- **⛰️ 会影响胜负的地形 | Terrain that decides battles**：每一关都会随机布置一张新战场（石头关隘、双子瞭望台、高草丛、山丘之王、伏击渡口），规则对双方相同。
+  Every level now draws a fresh battlefield (The Stone Pass, Twin Lookouts, The Long Grass, King of the Hill, Ambush Crossing). The same rules apply to both sides.
+  | 地形 Ground | 效果 Effect |
+  |---|---|
+  | ⛰ 高地 High ground | 伤害 +25%，弓箭手与塔楼射程 +25% · hit 25% harder; archers and towers reach 25% further |
+  | 🌿 高草 Long grass | 远处的敌人看不见你，远程伤害减少 45%；攻击会暴露位置 · hidden from afar and 45% less ranged damage, until you attack |
+  | 🐌 泥地 Mud | 移动速度降低 45% · everyone moves 45% slower |
+  | 🪨 岩石 Rocks | 挡住弓箭、飞镖与子弹（从高地射出的除外）· stop arrows, stars and bullets, unless shot from high ground |
+  - 国王站上高地或走进高草时，“保护国王”的士兵会一起占据该地形 | With Protect King, the army packs onto the hill or grass the King is standing on
+- **🧠 更聪明的敌人 | Smarter enemies**：每一波先集结再进攻，挑选防守最弱的桥，分兵包抄，弓箭手抢占高地与草丛；大军外出时会偷袭空虚的基地。关卡与难度越高越聪明。
+  Waves gather before they attack, cross where you are weakest, split to flank you, put archers on hills and in grass, and raid your base if you leave it empty. They get cleverer with each level and difficulty.
+- **🧭 自动寻路 | Pathfinding**：国王与士兵会自动绕过岩石和建筑 | The King and both armies find their way round rocks and buildings
+
+## v51 更新内容 | What's New in v51
 
 - **✨ ULTRA 画质模式**：开始界面（以及游戏内 ⚙️ 设置）可在 **🎨 经典 / ✨ ULTRA** 之间随时切换，选择会自动保存。经典画面完整保留、默认启用。
   **Ultra graphics**: pick **🎨 Classic / ✨ ULTRA** on the start screen or in ⚙️ settings at any time; the choice is remembered. The classic look is untouched and stays the default.
