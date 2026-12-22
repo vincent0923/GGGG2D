@@ -1132,6 +1132,7 @@ const Ultra = window.Ultra = {
         /* --- lying on the ground --- */
         for (const g of decals) { const p = toIso(g.x, g.y); x.globalAlpha = Math.min(0.75, (26 - g.t) / 8); x.drawImage(puffSprite('#17100c', 1), p.x - g.r * 1.5, p.y - g.r * 0.75, g.r * 3, g.r * 1.5); } x.globalAlpha = 1;
         if (city) this.lots(x, seen);
+        drawZones(x);
         const vis = [], direct = [];
         for (const e of entities) { if (e.isDead) continue; const i = toIso(e.pos.x, e.pos.y); if (!seen(i.x, i.y, e.isaac || e.lapis ? 420 : 110)) continue; e._i = i; (e.isaac || e.lapis || e.leap ? direct : vis).push(e); }
         Sheet.build(vis, tier);
@@ -1167,6 +1168,7 @@ const Ultra = window.Ultra = {
 
         /* --- everything that stands up, back to front --- */
         const Q = [], push = (k, f) => Q.push({ k, f });
+        eachGrass((k, f) => push(k, () => f(x)));
         for (const b of [playerBase, enemyBase]) if (b && !b.isDead) push(toIso(b.pos.x, b.pos.y).y, () => drawBase(x, b, t));
         for (const b of buildings) push(toIso(b.pos.x, b.pos.y).y, () => drawTower(x, b, t));
         if (city) {
@@ -1200,7 +1202,7 @@ const Ultra = window.Ultra = {
         if (isaac && !isaac.isDead) drawIsaacBar(x, isaac);
         for (const g of entities) if (g.lapis && !g.isDead && inView(g.pos, -80)) drawIsaacBar(x, g, 'LAPIS · the old master', '#2563eb');
         if ((buildMode === 'cannon' || (pendingBuild && pendingBuild.kind === 'cannon')) && player && !player.isDead) { const p = toIso(player.pos.x, player.pos.y); ring(x, p.x, p.y, GRID_UNIT * 2 * Math.SQRT2 / 1.0, '#86efac', 0.55); }
-        drawStrikeMarks(x, t); drawBaseFocus(x, t); drawPendingBuild(x); drawBuildGhost(x); drawLeapReticle(x); drawAimBrackets(x, t);
+        drawStrikeMarks(x, t); drawBaseFocus(x, t); drawPendingBuild(x); drawBuildGhost(x); drawGroundTags(x); drawLeapReticle(x); drawAimBrackets(x, t);
         x.restore();
         drawWeather(x, md.weather, cam, d, t, tier);
         if (gameState === 'transitioning') { x.fillStyle = `rgba(255,255,255,${clamp(cameraShake / 100, 0, 1)})`; x.fillRect(0, 0, W, H); }

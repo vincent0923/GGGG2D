@@ -161,10 +161,10 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Gungang 2D">
-    <link rel="stylesheet" href="./pwa.css?v=51">
-    <script defer src="./pwa.js?v=51"></script>
-    <script defer src="./animals-v49.js?v=51"></script>
-    <script defer src="./ultra.js?v=51"></script>
+    <link rel="stylesheet" href="./pwa.css?v=52">
+    <script defer src="./pwa.js?v=52"></script>
+    <script defer src="./animals-v49.js?v=52"></script>
+    <script defer src="./ultra.js?v=52"></script>
 <!-- PWA-END -->
 </head>
 <body class="text-white">
@@ -261,7 +261,7 @@
     <div id="main-menu" class="ui-layer interactive bg-black/95 flex flex-col items-center justify-center p-6 text-center z-50">
         <h1 class="title-font text-5xl md:text-7xl text-blue-500 mb-2 drop-shadow-[0_0_20px_rgba(59,130,246,0.9)] tracking-wider">GUNGANG GINGANG</h1>
         <h2 class="title-font text-2xl md:text-3xl text-gray-400 mb-1 font-bold tracking-widest">The Nuga Quest (2D)</h2>
-        <div id="game-version" class="mb-5 text-xs font-bold tracking-widest text-amber-300/70" style="letter-spacing:.18em">Version 51</div>
+        <div id="game-version" class="mb-5 text-xs font-bold tracking-widest text-amber-300/70" style="letter-spacing:.18em">Version 52</div>
         <div class="glass-panel max-w-xl text-left px-6 py-4 rounded-xl border-l-4 border-blue-500 mb-6 text-sm md:text-base text-gray-300 shadow-2xl">
             <p data-i18n-html>You are the <strong>Kid King</strong> of the Blue Gungarians. The treacherous <strong>Jie</strong> stole all but one <strong>Nuga Worm</strong>. March across every Australian state and territory, smash the rival tribes' bases, win back the seven worms, and follow their trail to Doncaster, Melbourne.</p>
         </div>
@@ -406,8 +406,8 @@ for (const fn of ['fillText', 'strokeText', 'measureText']) {
     CanvasRenderingContext2D.prototype[fn] = function (t, ...a) { return orig.call(this, lang === 'en' ? t : tr(String(t)), ...a); };
 }
 for (const [k, m] of Object.entries({
-    'zh-Hans': { 'Classic': '经典', 'ULTRA': '极致', 'Classic graphics: the original look': '经典画面：原来的风格', 'Ultra graphics: living landscapes, real shadows, weather and effects': '极致画面：生动的地貌、真实阴影、天气与特效' },
-    'zh-Hant': { 'Classic': '經典', 'ULTRA': '極致', 'Classic graphics: the original look': '經典畫面：原來的風格', 'Ultra graphics: living landscapes, real shadows, weather and effects': '極致畫面：生動的地貌、真實陰影、天氣與特效' }
+    'zh-Hans': { 'The Stone Pass': '石头关隘', 'Twin Lookouts': '双子瞭望台', 'The Long Grass': '高草丛', 'King of the Hill': '山丘之王', 'Ambush Crossing': '伏击渡口', 'Use the ground': '善用地形', 'High ground: hit 25% harder, shoot 25% further': '高地：伤害 +25%，射程 +25%', 'Long grass: hides you, and arrows do half damage': '高草：可以隐藏，弓箭伤害减半', 'Mud: slows everyone down': '泥地：所有人都会变慢', 'Rocks: stop arrows and block the way': '岩石：挡住弓箭和去路', '⛰ High ground': '⛰ 高地', '🌿 Hidden in the grass': '🌿 藏在草丛中', '🐌 Slowed by mud': '🐌 泥地减速', '⛰ Tower range +25%': '⛰ 塔楼射程 +25%', 'Classic': '经典', 'ULTRA': '极致', 'Classic graphics: the original look': '经典画面：原来的风格', 'Ultra graphics: living landscapes, real shadows, weather and effects': '极致画面：生动的地貌、真实阴影、天气与特效' },
+    'zh-Hant': { 'The Stone Pass': '石頭關隘', 'Twin Lookouts': '雙子瞭望台', 'The Long Grass': '高草叢', 'King of the Hill': '山丘之王', 'Ambush Crossing': '伏擊渡口', 'Use the ground': '善用地形', 'High ground: hit 25% harder, shoot 25% further': '高地：傷害 +25%，射程 +25%', 'Long grass: hides you, and arrows do half damage': '高草：可以隱藏，弓箭傷害減半', 'Mud: slows everyone down': '泥地：所有人都會變慢', 'Rocks: stop arrows and block the way': '岩石：擋住弓箭和去路', '⛰ High ground': '⛰ 高地', '🌿 Hidden in the grass': '🌿 藏在草叢中', '🐌 Slowed by mud': '🐌 泥地減速', '⛰ Tower range +25%': '⛰ 塔樓射程 +25%', 'Classic': '經典', 'ULTRA': '極致', 'Classic graphics: the original look': '經典畫面：原來的風格', 'Ultra graphics: living landscapes, real shadows, weather and effects': '極致畫面：生動的地貌、真實陰影、天氣與特效' }
 })) if (I18N[k] && I18N[k].exact) Object.assign(I18N[k].exact, m);
 function applyLanguage() {
     if (lang !== 'en') _trEverSwitched = true;
@@ -1221,6 +1221,9 @@ applyLanguage();
         // A spot behind the nearest enemy tower (or their hut), on the side away from the Gungarians
         function findCover(ent) {
             if (isIslandMode) return null;
+            // clever archers hold forward ground instead: a hill or long grass on their own side
+            const sq = ent.squad;
+            if (ent.smart && sq && sq.zone && !ent.retreating && ent.hp > ent.maxHp * 0.35) return new Vec2(sq.zone.x + (ent.coverJitter || 0), sq.zone.y + (ent.flankSide || 1) * 14);
             const covers = buildings.filter(b => !b.isPlayer && !b.isDead && b.type === 'cannon');
             if (enemyBase && !enemyBase.isDead) covers.push(enemyBase);
             if (!covers.length) return null;
@@ -1420,7 +1423,9 @@ applyLanguage();
             if (sp === sd && posInBand && nearBridge(pos.x) === null) return dest; // being pushed out anyway
             // Choose the bridge with the shortest total walk
             let best = BRIDGES[0], bestCost = Infinity;
+            const lane = ent.squad && ent.type !== 'friendly' && sp < 0 ? ent.squad.lane : null;     // enemy squads cross where their commander chose
             for (const b of BRIDGES) {
+                if (b === lane) { best = b; break; }
                 const by = riverY(b);
                 const c = Math.hypot(pos.x - b, pos.y - by) + Math.hypot(dest.x - b, dest.y - by);
                 if (c < bestCost) { bestCost = c; best = b; }
@@ -2326,6 +2331,7 @@ applyLanguage();
         function startMelbourne() {
             isIslandMode = false; currentTerrain = 'melbourne'; BRIDGES = []; MAX_WILD = 10; if (mapIsRandom) { Object.assign(MAPV, MAP_DEFAULT); mapIsRandom = false; buildGroundDecals(); buildJungle(); }
             playerBase = null; enemyBase = null; buildings = []; obstacles = []; boats = []; palms = []; droppedWorm = null;
+            layBattlefield(); resetCommand();
             projectiles = []; slashEffects = []; attackLines = [];
             entities = entities.filter(e => e === player || e.type === 'friendly');
             stashOrReleaseSeaAllies();
@@ -2341,6 +2347,7 @@ applyLanguage();
             levelSpeciesStart = new Set(collectedSpecies);
             if (pendingBuild) cancelPendingBuild(true);
             updateHUD(); updateTacticAvailability();
+            document.getElementById('terrain-card')?.remove(); clearTimeout(terrainCardTimer); terrainCardTimer = setTimeout(showTerrainCard, 5200);
             startCityWave(1);
             saveCheckpoint();
         }
@@ -4667,11 +4674,11 @@ applyLanguage();
             }
 
             findTarget() {
-                let best = null; let minDist = this.range;
+                let best = null; let minDist = towerRange(this);
                 for (let ent of entities) {
                     if (ent.isDead) continue;
                     const entFriendly = (ent.type === 'player' || ent.type === 'friendly');
-                    if (entFriendly === this.isPlayer) continue;
+                    if (entFriendly === this.isPlayer || hiddenFrom(this, ent)) continue;
                     const d = this.pos.distanceTo(ent.pos);
                     if (d < minDist) { minDist = d; best = ent; }
                 }
@@ -6108,6 +6115,8 @@ applyLanguage();
                     if (this.type === 'player') updateHUD();
                 }
 
+                this.ground = groundOf(this);
+                if (this.revealed > 0) this.revealed -= dt;
                 this.attackCooldown -= dt;
                 this.aiUpdateTimer -= dt;
                 
@@ -6132,13 +6141,14 @@ applyLanguage();
                     }
                 }
                 const swimmer = this.species && ANIMALS[this.species].swims;
-                let goal = swimmer ? seaRoute(this, this.dest) : routeTarget(this, this.dest);
+                let goal = swimmer ? seaRoute(this, this.dest) : routeTarget(this, laneGoal(this, this.dest));
+                if (!swimmer && this.type !== 'wild' && !(this.type === 'player' && joyVec.on)) goal = navigate(this, goal, dt);
                 if (this.detourTime > 0) { this.detourTime -= dt; goal = this.detour; }
                 const distToDest = this.pos.distanceTo(goal);
                 this.isMoving = distToDest > 1.0;
                 if (this.isMoving) {
                     _tempDir.sub(goal, this.pos).normalize();
-                    let spd = this.speed;
+                    let spd = this.speed * (this.ground === 'mud' ? MUD_SPEED : 1);
                     const M = this.species ? ANIMAL_MOVES[this.species] : null;
                     if (M && M.charge && this.currentTarget && !this.currentTarget.isDead && this.pos.distanceTo(this.currentTarget.pos) < 160) spd *= M.charge;
                     const step = Math.min(distToDest, spd * dt);
@@ -6165,7 +6175,7 @@ applyLanguage();
                     this.stuckCheck = 0.6;
                     const want = this.pos.distanceTo(goal) > 10 && this.type !== 'player' || (this.type === 'player' && this.pos.distanceTo(goal) > 10);
                     const moved = this.lastCheckPos ? this.pos.distanceTo(this.lastCheckPos) : 999;
-                    if (want && moved < this.speed * 0.6 * 0.2 && !(this.detourTime > 0) && this.type === 'player') {
+                    if (want && moved < this.speed * 0.6 * 0.2 && !(this.detourTime > 0) && this.type === 'player' && !(this.nav && this.nav.path && (this.stuckCount || 0) < 5)) {
                         // The King is yours to steer: if he's blocked, he simply stops and waits for your next order
                         this.dest.copy(this.pos);
                     } else if (want && moved < this.speed * 0.6 * 0.2 && !(this.detourTime > 0)) {
@@ -6204,7 +6214,7 @@ applyLanguage();
                     if (st) { this.currentTarget = st; this.currentBlockingBuilding = this.checkBuildingCollision(true); return; }
                     if (this.moveOrder) {
                         // attack-move: fight only what is right next to the path, otherwise keep marching
-                        this.currentTarget = this.findNearestEnemy(this.attackRange + 40);
+                        this.currentTarget = this.findNearestEnemy(reachOf(this) + 40);
                         this.currentBlockingBuilding = this.checkBuildingCollision(true);
                         return;
                     }
@@ -6253,6 +6263,12 @@ applyLanguage();
                         
                         this.dest.x = player.pos.x + Math.cos(angle) * radius;
                         this.dest.y = player.pos.y + Math.sin(angle) * radius;
+                        // the King holds a hill or long grass: everyone packs onto it with him
+                        const kz = zoneAt(player.pos.x, player.pos.y);
+                        if (kz && kz.kind !== 'mud') {
+                            const a = myIndex * 2.4, r = (kz.r - 8) * Math.sqrt((myIndex + 0.5) / total);
+                            this.dest.x = kz.x + Math.cos(a) * r; this.dest.y = kz.y + Math.sin(a) * r;
+                        }
                         
                         // Attack cooldown stays ready while guarding
                         return; 
@@ -6271,10 +6287,11 @@ applyLanguage();
                     const targetRadius = target.radius || 0; 
                     const dist = target.type === 'school' ? target.surfaceDist(this.pos) + targetRadius : this.pos.distanceTo(target.pos);
                     
-                    if (dist <= this.attackRange + targetRadius) {
-                        this.dest.copy(this.pos); 
+                    const spot = !isFriendly && this.isRanged && dist <= reachOf(this) + targetRadius ? shootingSpot(this, target) : null;
+                    if (dist <= reachOf(this) + targetRadius && !(this.isRanged && !this.vehicle && !target.flying && target instanceof Entity && shotBlocked(this, target))) {
+                        this.dest.copy(spot || this.pos); 
                         // Archers and throwers back off when an enemy closes in
-                        if (this.isRanged && dist < this.attackRange * 0.35 + targetRadius) {
+                        if (this.isRanged && !spot && dist < this.attackRange * 0.35 + targetRadius) {
                             _tempDir.sub(this.pos, target.pos).normalize();
                             this.dest.x = this.pos.x + _tempDir.x * 40;
                             this.dest.y = this.pos.y + _tempDir.y * 40;
@@ -6343,7 +6360,12 @@ applyLanguage();
                     if (intruders.length && this.pos.distanceTo(enemyBase.pos) < 480) return nearestOf(intruders);
                 }
 
-                if (role === 'assassin' && player && !player.isDead) {
+                const sq = this.squad;
+                if (sq && sq.raid && playerBase && !playerBase.isDead) {      // the hut is open: straight for it
+                    if (closeD < 45) return closest;
+                    return playerBase;
+                }
+                if (role === 'assassin' && player && !player.isDead && targets.includes(player)) {
                     // Go for the King; only swat guards that physically block the way
                     if (closest && closest !== player && closeD < 30 && this.pos.distanceTo(player.pos) > 120) return closest;
                     return player;
@@ -6367,7 +6389,7 @@ applyLanguage();
                     if (mine.length) return nearestOf(mine);
                 }
                 if (role === 'archer') {
-                    const reach = this.attackRange * 1.25;
+                    const reach = reachOf(this) * 1.25;
                     const inReach = blues.filter(b => this.pos.distanceTo(b.pos) < reach);
                     if (inReach.length) {
                         // Pick off the weakest, and protect our towers first
@@ -6375,7 +6397,7 @@ applyLanguage();
                         const pool = raiders.length ? raiders : inReach;
                         return pool.reduce((a, b) => (a.hp / a.maxHp <= b.hp / b.maxHp ? a : b));
                     }
-                    if (findCover(this)) return null;    // hold position in cover
+                    if (!(sq && sq.state === 'attack' && this.smart && sq.units.some(u => !u.isRanged)) && findCover(this)) return null;    // hold in cover, or march with a squad that has fighters in front
                     return closest || nearestOf(targets);
                 }
                 // Brawler: finish off wounded foes nearby, else the nearest threat
@@ -6396,11 +6418,13 @@ applyLanguage();
                     this.dest.copy(this.cover);
                     if (this.pos.distanceTo(this.cover) < 30) this.hp = Math.min(this.maxHp, this.hp + 9 * dt);
                     const t = this.currentTarget;
-                    if (t && !t.isDead && this.pos.distanceTo(t.pos) <= this.attackRange + (t.radius || 0) && this.attackCooldown <= 0) {
+                    if (t && !t.isDead && this.pos.distanceTo(t.pos) <= reachOf(this) + (t.radius || 0) && this.attackCooldown <= 0) {
                         this.performAttack(t); this.attackCooldown = 1.0 / this.attackSpeed;
                     }
                     return true;
                 }
+                const foe = this.currentTarget, near = foe && !foe.isDead && this.pos.distanceTo(foe.pos) < reachOf(this) + (foe.radius || 0) + 30;
+                if (!near) { const o = squadOrder(this); if (o) { this.dest.copy(o); return true; } }
                 if (this.role === 'archer' && !this.currentTarget) {
                     const c = findCover(this);
                     if (c) { this.dest.copy(c); return true; }
@@ -6487,6 +6511,7 @@ applyLanguage();
                     if (ent.isDead || ent === this) continue;
                     if (isFriendly && !roam && !inView(ent.pos, 30) && !nearGuardedBase(ent.pos)) continue;
                     if (!canReach(this, ent)) continue;
+                    if (ent.type !== 'wild' && !roam && hiddenFrom(this, ent)) continue;
                     if (ent.type === 'wild') { if (isFriendly || this.role === 'tamer') targets.push(ent); continue; }
                     if (ent.lapis && !isFriendly) { targets.push(ent); continue; }   // the tribes fight Lapis too
                     let isEntFriendly = (ent.type === 'player' || ent.type === 'friendly');
@@ -6513,7 +6538,7 @@ applyLanguage();
 
             findBestTarget(isFriendly) {
                 let targets = this.getValidTargets(isFriendly);
-                if (targets.length === 0) return null;
+                if (targets.length === 0) return !isFriendly && player && !player.isDead ? player : null;      // nobody in sight: search for the King
                 if (!isFriendly) return this.enemyBrain(targets);
 
                 const tac = activeTactic();
@@ -6575,6 +6600,7 @@ applyLanguage();
 
             performAttack(target, damageOverride = null) {
                 this.expressionTimer = 0.5; 
+                this.revealed = 2;      // attacking gives away anyone hiding in the grass
                 this.attackAnim = 1;
                 this.angle = Math.atan2(target.pos.y - this.pos.y, target.pos.x - this.pos.x);
 
@@ -6631,7 +6657,7 @@ applyLanguage();
             }
 
             takeDamage(amount, attacker = null) {
-                amount *= enemyHitMult(isBlueSide(this), attacker);
+                amount *= enemyHitMult(isBlueSide(this), attacker) * terrainHitMult(this, attacker);
                 if (this.giantDefence) amount /= this.giantDefence;   // giants: Lapis has three quarters of Isaac's defence
                 if (this.defence && !this.species) amount /= this.defence;   // shooters 80%, melee 110%
                 if (this.type === 'player') {
@@ -6798,6 +6824,7 @@ applyLanguage();
                 this.dir = new Vec2((targetEnt.pos.x - this.pos.x) / d, (targetEnt.pos.y - this.pos.y) / d);
                 this.aim = targetEnt.pos.clone();
                 this.range = d + 24; this.travelled = 0; this.flight = d;
+                this.low = (kind === 'arrow' || kind === 'bullet' || kind === 'shuriken') && !!owner && owner instanceof Entity && !owner.vehicle && owner.ground !== 'hill' && targetEnt instanceof Entity && !targetEnt.flying;
                 this.ownerBlue = owner ? (owner instanceof Entity ? isBlueSide(owner) : !!owner.isPlayer) : null;
             }
 
@@ -6893,6 +6920,7 @@ applyLanguage();
                 // fly straight on; never turn towards the target
                 const step = this.speed * dt;
                 this.pos.addScaled(this.dir, step); this.travelled += step;
+                if (this.low) for (const o of obstacles) if (Math.abs(o.pos.x - this.pos.x) < 40 && this.pos.distanceTo(o.pos) < o.radius * 0.62) { spawnParticles(this.pos, '#a8967c', 2); this.active = false; return; }
                 const hitOn = (t) => {
                     if (this.lapisBlock) { lapisDaze(this.pos, 45); this.active = false; return; }
                     t.takeDamage(this.damage, this.owner);
@@ -8000,6 +8028,374 @@ applyLanguage();
             btnWall.style.opacity = btnWall.disabled ? 0.5 : 1; btnCannon.style.opacity = nugaJuice < 40 ? 0.5 : 1;
         }
 
+        // ---------- Battle terrain: high ground, long grass, mud and rocks (the same rules for both sides) ----------
+        const HILL_RANGE = 1.25, HILL_DMG = 1.25, BUSH_COVER = 0.55, MUD_SPEED = 0.55, BUSH_SIGHT = 115;
+        let zones = [];              // { kind: 'hill' | 'bush' | 'mud', x, y, r, plants, seed }
+        let battlefield = '';        // name of this level's layout
+        let lastPlan = -1;
+        const zoneAt = (x, y) => { for (const z of zones) if ((x - z.x) * (x - z.x) + (y - z.y) * (y - z.y) < z.r * z.r) return z; return null; };
+        function groundOf(e) {       // what this unit or tower is standing on (fliers and swimmers ignore the ground)
+            if (!zones.length || !e || !e.pos || e.flying || e.leap) return null;
+            if (e instanceof Entity && e.species) { const h = habitatOf(e); if (h === 'air' || h === 'sea') return null; }
+            const z = zoneAt(e.pos.x, e.pos.y); return z ? z.kind : null;
+        }
+        const reachOf = e => e.attackRange * (e.isRanged && e.ground === 'hill' ? HILL_RANGE : 1);
+        const towerRange = b => b.range * (groundOf(b) === 'hill' ? HILL_RANGE : 1);
+        // Hidden in long grass: only seen from close by, or for a moment after attacking
+        const hiddenFrom = (seer, e) => e.ground === 'bush' && !(e.revealed > 0) && !e.isBoss && seer.pos.distanceTo(e.pos) > BUSH_SIGHT;
+        function terrainHitMult(victim, attacker) {
+            if (!zones.length || !attacker || !attacker.pos) return 1;
+            let m = 1;
+            if (attacker instanceof Entity && groundOf(attacker) === 'hill' && groundOf(victim) !== 'hill') m *= HILL_DMG;
+            if ((attacker.isRanged || attacker instanceof Building) && groundOf(victim) === 'bush') m *= BUSH_COVER;
+            return m;
+        }
+        // Rocks stop arrows, throwing stars and bullets, unless they are shot from high ground
+        function shotBlocked(from, to) {
+            if (!obstacles.length || from.ground === 'hill') return false;
+            const ax = from.pos.x, ay = from.pos.y, dx = to.pos.x - ax, dy = to.pos.y - ay, L2 = dx * dx + dy * dy || 1;
+            for (const o of obstacles) {
+                const k = ((o.pos.x - ax) * dx + (o.pos.y - ay) * dy) / L2; if (k <= 0 || k >= 1) continue;
+                if (Math.hypot(ax + dx * k - o.pos.x, ay + dy * k - o.pos.y) < o.radius * 0.7) return true;
+            }
+            return false;
+        }
+
+        // ---------- Battlefield layouts: one is picked for every level, mirrored and shifted at random ----------
+        // me(t): t = 0 at the river (or the middle of the field), 1 at your hut. foe(t): the same towards the enemy hut.
+        const BATTLE_PLANS = [
+            { name: 'The Stone Pass', build: ({ m, me, foe, put, ridge, B }) => {
+                ridge(-560, 560, me(0.5), [[-m * 40, 74], [m * 340, 66], [-m * 400, 60]]);
+                put('hill', m * 150, me(0.86), 74); put('mud', -m * 40, me(0.22), 66);
+                put('bush', -m * 330, me(0.78), 72); put('hill', m * 230, foe(0.5), 66); put('bush', -m * 260, foe(0.4), 72); } },
+            { name: 'Twin Lookouts', build: ({ m, me, foe, put, ridge, B }) => {
+                put('hill', -205, me(0.5), 72); put('hill', 205, me(0.5), 72); put('bush', m * 20, me(0.42), 66);
+                put('mud', B(1), foe(0.16), 66); put('mud', B(m > 0 ? 2 : 0), me(0.2), 56);
+                ridge(-430, -320, me(0.45), []); ridge(320, 430, me(0.45), []);
+                put('hill', m * 170, foe(0.42), 66); put('bush', -m * 280, foe(0.45), 76); ridge(-70, 70, foe(0.5), []); } },
+            { name: 'The Long Grass', build: ({ m, me, foe, put, ridge, B }) => {
+                ridge(-130, 130, me(0.42), []); put('bush', -m * 230, me(0.45), 84); put('bush', -m * 260, foe(0.35), 78);
+                put('mud', m * 240, me(0.3), 72); put('hill', m * 170, me(0.8), 70); put('hill', m * 250, foe(0.5), 64);
+                put('bush', m * 430, foe(0.4), 66); ridge(m * 360, m * 470, me(0.5), []); } },
+            { name: 'King of the Hill', build: ({ m, me, foe, put, ridge, B }) => {
+                put('hill', m * 130, me(0.38), 96); put('bush', -m * 170, me(0.55), 74); put('bush', m * 330, foe(0.35), 74);
+                put('mud', -m * 110, foe(0.22), 66); put('mud', B(m > 0 ? 0 : 2), me(0.2), 58);
+                ridge(-m * 420, -m * 300, me(0.4), []); ridge(m * 300, m * 420, me(0.45), []); put('hill', -m * 230, foe(0.48), 64); } },
+            { name: 'Ambush Crossing', build: ({ m, me, foe, put, ridge, B }) => {
+                put('bush', -118, me(0.3), 68); put('bush', 118, me(0.3), 68); put('hill', m * 60, me(0.72), 70);
+                put('mud', B(0), me(0.2), 58); put('mud', B(2), me(0.2), 58);
+                ridge(-340, -210, me(0.52), []); ridge(210, 340, me(0.52), []);
+                put('hill', m * 200, foe(0.4), 68); put('bush', -m * 220, foe(0.45), 72); } }
+        ];
+        const CITY_PLANS = [      // the empty blocks around Doncaster: parks, mounds of rubble and churned-up building sites
+            [['hill', -195, 440, 60], ['bush', 195, 440, 62], ['bush', -590, 430, 72], ['hill', 590, 430, 66], ['mud', 590, -430, 74], ['bush', -195, -440, 70]],
+            [['bush', -195, 440, 62], ['hill', 195, 440, 60], ['hill', -590, 430, 66], ['bush', 590, 430, 72], ['bush', 590, -430, 74], ['hill', -195, -440, 64]]
+        ];
+        function finishZone(z) {
+            z.seed = Math.floor(Math.random() * 1e6) + 1;
+            if (z.kind === 'bush') {
+                const rnd = seededRand(z.seed), n = Math.round(z.r * z.r / 175); z.plants = [];
+                for (let i = 0; i < n; i++) { const a = rnd() * 6.283, d = Math.sqrt(rnd()) * z.r * 0.96; z.plants.push({ x: z.x + Math.cos(a) * d, y: z.y + Math.sin(a) * d, v: i % 5, s: 0.8 + rnd() * 0.45, ph: rnd() * 6 }); }
+            }
+            return z;
+        }
+        function layBattlefield() {
+            zones = []; navGrid = null; battlefield = '';
+            if (isIslandMode) return [];
+            if (isCity()) { zones = CITY_PLANS[Math.floor(Math.random() * 2)].map(([kind, x, y, r]) => finishZone({ kind, x, y, r })); return []; }
+            let pick = Math.floor(Math.random() * (BATTLE_PLANS.length - 1)); if (pick >= lastPlan && lastPlan >= 0) pick++;
+            
+            const W = currentTerrain === 'sandbank' ? 0.62 : currentTerrain === 'islands' ? 0.8 : 1, J = a => (Math.random() - 0.5) * 2 * a;
+            const wet = riverActive(), bs = BRIDGES.length ? BRIDGES : [-230, 0, 230];
+            const mid = x => wet ? riverY(x) : -25, half = wet ? RIVER.halfW + 14 : 30;
+            for (let attempt = 0; attempt < 60; attempt++) {
+                // where a layout can't fit (a narrow sandbank, an awkward random river), use smaller features, then fewer rocks, then another layout
+                if (attempt && attempt % 15 === 0) pick = (pick + 1) % BATTLE_PLANS.length;
+                const plan = BATTLE_PLANS[pick], fit = attempt % 15 < 5 ? 1 : 0.78, bare = attempt % 15 > 9;
+                const obs = []; zones = [];
+                const m = Math.random() < 0.5 ? 1 : -1;
+                const yOf = (x, t) => t.s > 0 ? mid(x) + half + t.t * (350 - mid(x) - half) : mid(x) - half - t.t * (400 + mid(x) - half);
+                const onLand = (x, y, r) => seaDepth(x, y) < -r - 22 && (!wet || Math.abs(y - riverY(x)) > RIVER.halfW + r * 0.62) && insideField(x, y, r * 0.6);
+                const deck = (x, y, r) => wet && BRIDGES.some(b => Math.abs(x - b) < 46 + r && Math.abs(y - riverY(b)) < RIVER.halfW + 62 + r);
+                const put = (kind, x0, t, r0) => {
+                    const r = r0 * fit;
+                    let x = x0 * W + J(26); const jy = J(14);
+                    for (let k = 0; k < 14; k++, x *= 0.9) {
+                        let y = yOf(x, t) + jy; if (wet) { const need = RIVER.halfW + r * 0.64, d = y - riverY(x); if (Math.abs(d) < need) y = riverY(x) + t.s * need; }
+                        if (!onLand(x, y, r)) continue;
+                        if (Math.hypot(x, y - 350) < 62 + r * 0.7 || Math.hypot(x, y + 400) < 70 + r) continue;
+                        if (zones.some(z => Math.hypot(z.x - x, z.y - y) < z.r + r + 6)) continue;
+                        if (obs.some(o => Math.hypot(o.x - x, o.y - y) < o.r + r)) continue;
+                        zones.push(finishZone({ kind, x, y, r })); return;
+                    }
+                };
+                const rock = (x, y, type) => {
+                    const r = type === 'mesa' ? 45 : 18;
+                    if (nearKeepClear(x, y, r) || !onLand(x, y, r) || (wet && Math.abs(y - riverY(x)) < RIVER.halfW + r + 18) || deck(x, y, r)) return;
+                    if (zones.some(z => Math.hypot(z.x - x, z.y - y) < z.r + r + 4) || obs.some(o => Math.hypot(o.x - x, o.y - y) < o.r + r - 14)) return;
+                    obs.push({ x, y, r, type });
+                };
+                // a wall of big rocks with openings: [centre, half width]
+                const ridge = (x0, x1, t, gaps) => {
+                    if (bare) return;
+                    const a = Math.min(x0, x1) * W, b = Math.max(x0, x1) * W;
+                    for (let x = a; x <= b; x += 72) { if (gaps.some(([g, h]) => Math.abs(x - g * W) < h + 45)) continue; rock(x + J(8), yOf(x, t) + J(16), 'mesa'); }
+                };
+                plan.build({ m, put, ridge, me: t => ({ s: 1, t }), foe: t => ({ s: -1, t }), B: i => bs[Math.min(i, bs.length - 1)] / W });
+                // a few loose boulders, away from the marching lines
+                for (let i = 0; i < 9; i++) { const x = J(600) * W, y = J(420) - 30; if (Math.abs(x) > 100) rock(x, y, Math.random() < 0.3 ? 'mesa' : 'rock'); }
+                if (zones.some(z => z.kind === 'hill' && z.y > mid(z.x)) && mapIsConnected(obs)) { lastPlan = pick; battlefield = plan.name; return obs; }
+            }
+            zones = []; battlefield = ''; return [];
+        }
+
+        // ---------- Finding a way round rocks (and round mud, for anyone who knows better) ----------
+        let navGrid = null;
+        const NAV_C = 24;
+        function buildNav() {
+            const x0 = FIELD.minX, y0 = FIELD.minY, nx = Math.floor((FIELD.maxX - x0) / NAV_C) + 1, ny = Math.floor((FIELD.maxY - y0) / NAV_C) + 1, g = new Uint8Array(nx * ny);
+            for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+                const x = x0 + i * NAV_C, y = y0 + j * NAV_C; let v = 0;
+                if (hasSea() && seaDepth(x, y) > -10) v = 2;
+                else if (inRiver(x, y, 8) && nearBridge(x, -8) === null) v = 2;
+                else if (obstacles.some(o => Math.hypot(o.pos.x - x, o.pos.y - y) < o.radius + 19)) v = 2;
+                else if (isCity() && CITY_STORES.some(st => x > st.x0 - 12 && x < st.x1 + 12 && y > st.y0 - 12 && y < st.y1 + 12)) v = 2;
+                else { const z = zoneAt(x, y); if (z && z.kind === 'mud') v = 1; }
+                g[j * nx + i] = v;
+            }
+            navGrid = { g, nx, ny, x0, y0, n: obstacles.length + CITY_STORES.length };
+        }
+        const navCell = (x, y) => { const N = navGrid, i = Math.max(0, Math.min(N.nx - 1, Math.round((x - N.x0) / NAV_C))), j = Math.max(0, Math.min(N.ny - 1, Math.round((y - N.y0) / NAV_C))); return j * N.nx + i; };
+        function navClear(ax, ay, bx, by, limit) {       // is the straight line free of cells at or above limit?
+            const d = Math.hypot(bx - ax, by - ay), n = Math.ceil(d / 14), g = navGrid.g; let out = false;
+            for (let k = 1; k < n; k++) { const v = g[navCell(ax + (bx - ax) * k / n, ay + (by - ay) * k / n)]; if (v >= limit) { if (out || k * 14 > 30) return false; } else out = true; }
+            return true;
+        }
+        function navPath(ax, ay, bx, by) {               // A* over the grid; stepping through mud costs double
+            const { g, nx, ny, x0, y0 } = navGrid, N = nx * ny, s = navCell(ax, ay); let t = navCell(bx, by);
+            if (g[t] === 2) {                            // the goal is inside a rock: aim for the free cell next to it
+                let best = -1, bd = 1e9; const ti = t % nx, tj = (t / nx) | 0;
+                for (let j = Math.max(0, tj - 4); j <= Math.min(ny - 1, tj + 4); j++) for (let i = Math.max(0, ti - 4); i <= Math.min(nx - 1, ti + 4); i++) if (g[j * nx + i] < 2) { const d = Math.hypot(x0 + i * NAV_C - bx, y0 + j * NAV_C - by); if (d < bd) { bd = d; best = j * nx + i; } }
+                if (best < 0) return null; t = best;
+            }
+            const cost = new Float32Array(N).fill(Infinity), from = new Int32Array(N).fill(-1), ti = t % nx, tj = (t / nx) | 0, heap = [];
+            const h = c => Math.hypot(c % nx - ti, ((c / nx) | 0) - tj);
+            const push = (c, f) => { let i = heap.length; heap.push([f, c]); while (i) { const p = (i - 1) >> 1; if (heap[p][0] <= f) break; heap[i] = heap[p]; i = p; } heap[i] = [f, c]; };
+            const pop = () => { const r = heap[0], l = heap.pop(); if (heap.length) { let i = 0; for (;;) { let c = 2 * i + 1; if (c >= heap.length) break; if (c + 1 < heap.length && heap[c + 1][0] < heap[c][0]) c++; if (heap[c][0] >= l[0]) break; heap[i] = heap[c]; i = c; } heap[i] = l; } return r; };
+            cost[s] = 0; push(s, h(s)); let found = false;
+            while (heap.length) {
+                const [f, c] = pop(); if (c === t) { found = true; break; } if (f > cost[c] + h(c) + 1e-3) continue;
+                const ci = c % nx, cj = (c / nx) | 0;
+                for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+                    if (!di && !dj) continue; const i = ci + di, j = cj + dj; if (i < 0 || j < 0 || i >= nx || j >= ny) continue;
+                    const q = j * nx + i; if (g[q] === 2 && g[c] !== 2) continue;
+                    if (di && dj && (g[cj * nx + i] === 2 || g[j * nx + ci] === 2) && g[c] !== 2) continue;
+                    const w = cost[c] + (di && dj ? 1.414 : 1) * (g[q] ? 2 : 1); if (w < cost[q] - 1e-6) { cost[q] = w; from[q] = c; push(q, w + h(q)); }
+                }
+            }
+            if (!found) return null;
+            const out = [{ x: bx, y: by }]; for (let c = from[t]; c >= 0 && c !== s; c = from[c]) out.push({ x: x0 + (c % nx) * NAV_C, y: y0 + ((c / nx) | 0) * NAV_C });
+            return out.reverse();
+        }
+        const _navGoal = new Vec2();
+        function navigate(e, goal, dt) {
+            if (isIslandMode || e.flying || (!obstacles.length && !isCity())) return goal;
+            const px = e.pos.x, py = e.pos.y;
+            if (Math.hypot(goal.x - px, goal.y - py) < 30 || (riverActive() && inRiver(px, py, 14))) { e.nav = null; return goal; }
+            if (!navGrid || navGrid.n !== obstacles.length + CITY_STORES.length) buildNav();
+            const wise = e.type === 'friendly' || e.smart, lim = wise ? 1 : 2;
+            let n = e.nav; if (!n) n = e.nav = { t: 0, gx: 1e9, gy: 0, path: null, i: 0 };
+            n.t -= dt;
+            if (n.t <= 0 || Math.hypot(goal.x - n.gx, goal.y - n.gy) > 45) {
+                n.t = 0.45 + Math.random() * 0.25; n.gx = goal.x; n.gy = goal.y;
+                n.path = navClear(px, py, goal.x, goal.y, lim) ? null : navPath(px, py, goal.x, goal.y); n.i = 0;
+            }
+            if (!n.path) return goal;
+            const P = n.path;
+            while (n.i < P.length - 1 && (Math.hypot(P[n.i].x - px, P[n.i].y - py) < 16 || navClear(px, py, P[n.i + 1].x, P[n.i + 1].y, lim))) n.i++;
+            if (n.i >= P.length - 1) return goal;
+            _navGoal.x = P[n.i].x; _navGoal.y = P[n.i].y; return _navGoal;
+        }
+
+        // ---------- The enemy commander: gathers each wave, picks where to cross, flanks, and raids an empty base ----------
+        let squads = [], commandTimer = 0;
+        const foeWits = () => Math.min(1, 0.2 + (isCity() ? 8 : currentLevel) * 0.08 + difficulty * 0.13);     // how clever this enemy is, 0 to 1
+        const isFoeSoldier = e => !e.isDead && !e.species && !e.vehicle && !e.lapis && !e.isaac && e.type !== 'player' && e.type !== 'friendly' && e.type !== 'wild';
+        function resetCommand() { squads = []; commandTimer = 0; }
+        const laneList = () => riverActive() ? BRIDGES : [-230, 0, 230].map(x => x * (currentTerrain === 'sandbank' ? 0.62 : 1));
+        const laneMid = x => riverActive() ? riverY(x) : -25;
+        // How well defended a crossing is: your soldiers, towers and King near its far end, and mud on it
+        function laneDanger(x) {
+            const y = laneMid(x) + 90; let d = 0;
+            for (const e of entities) if (!e.isDead && isBlueSide(e) && Math.hypot(e.pos.x - x, e.pos.y - y) < 230) d += e.ground === 'hill' ? 1.6 : 1;
+            for (const b of buildings) if (!b.isDead && b.isPlayer && b.type === 'cannon' && Math.hypot(b.pos.x - x, b.pos.y - y) < b.range) d += 4;
+            for (const z of zones) if (z.kind === 'mud' && Math.hypot(z.x - x, z.y - y) < z.r + 60) d += 3;
+            return d;
+        }
+        function makeSquad(units, lane, gather) {
+            const sq = { units, lane, state: gather ? 'gather' : 'attack', age: 0, raid: false, rally: null, cx: 0, cy: 0 };
+            if (gather) {
+                let x = lane, y = laneMid(lane) - 110, best = 175;
+                for (const z of zones) if (z.kind !== 'mud' && z.y < laneMid(z.x)) { const d = Math.hypot(z.x - x, z.y - y); if (d < best && Math.hypot(z.x, z.y + 400) > 130) { best = d; sq.zone = z; } }
+                if (sq.zone) { x = sq.zone.x; y = sq.zone.y; }
+                sq.rally = new Vec2(x, y); confineToHabitat(sq.rally, 'land', 14); clampToField(sq.rally, 20);
+            }
+            units.forEach((e, i) => { e.squad = sq; e.squadSlot = i; e.smart = Math.random() < foeWits(); });
+            squads.push(sq); return sq;
+        }
+        function updateEnemyCommand(dt) {
+            if (isIslandMode) return;
+            commandTimer -= dt; if (commandTimer > 0) return; commandTimer = 0.4;
+            const wits = foeWits(), fresh = entities.filter(e => !e.squad && isFoeSoldier(e));
+            if (fresh.length) {
+                const home = isCity() || !enemyBase || enemyBase.isDead ? [] : fresh.filter(e => e.pos.distanceTo(enemyBase.pos) < 260 && !e.isBoss), away = fresh.filter(e => !home.includes(e));
+                if (away.length) makeSquad(away, null, false);            // landed by canoe, city troops, the chieftain: straight into the fight
+                if (home.length) {
+                    const lanes = laneList().map(x => ({ x, d: laneDanger(x) + Math.abs(x) / 160 + Math.random() * (1 - wits) * 9 })).sort((a, b) => a.d - b.d);
+                    const split = lanes.length > 1 && home.length >= 6 && currentLevel >= 2;
+                    const flank = split ? home.filter((e, i) => !e.isRanged && i % 5 < 2) : [], main = home.filter(e => !flank.includes(e));
+                    makeSquad(main, (currentLevel === 1 && difficulty < 2 ? { x: laneList().reduce((a, b) => Math.abs(a) < Math.abs(b) ? a : b) } : lanes[0]).x, true);
+                    if (flank.length) makeSquad(flank, lanes[1].x, true).flank = true;
+                }
+            }
+            const blues = entities.filter(e => !e.isDead && isBlueSide(e));
+            // your army is away and the hut stands nearly empty: the flankers go for it
+            const guards = playerBase && !playerBase.isDead ? blues.filter(e => e.pos.distanceTo(playerBase.pos) < 260).length : 99, out = blues.filter(e => e.pos.y < laneMid(e.pos.x)).length;
+            const open = currentLevel >= 3 && guards <= 3 && out > blues.length * 0.5;
+            for (const sq of squads) {
+                sq.units = sq.units.filter(e => !e.isDead && isFoeSoldier(e)); if (!sq.units.length) continue;
+                sq.age += 0.4; sq.cx = sq.cy = 0; for (const e of sq.units) { sq.cx += e.pos.x; sq.cy += e.pos.y; } sq.cx /= sq.units.length; sq.cy /= sq.units.length;
+                sq.raid = !!sq.flank && open;
+                if (sq.state === 'gather') {
+                    const ready = sq.units.filter(e => e.pos.distanceTo(sq.rally) < 95).length;
+                    const seen = blues.some(b => Math.hypot(b.pos.x - sq.cx, b.pos.y - sq.cy) < 190), hurt = sq.units.some(e => e.hp < e.maxHp * 0.95);
+                    if (ready >= sq.units.length * 0.7 || seen || hurt || sq.age > 13) sq.state = 'attack';
+                }
+            }
+            squads = squads.filter(s => s.units.length);
+        }
+        // Where an enemy should be heading instead of straight at its target; null = nothing special
+        function squadOrder(e) {
+            const sq = e.squad; if (!sq || e.isBoss) return null;
+            if (sq.state === 'gather') { const a = e.squadSlot * 2.4, r = 9 * Math.sqrt(e.squadSlot); return new Vec2(sq.rally.x + Math.cos(a) * r, sq.rally.y + Math.sin(a) * r); }
+            // fast fighters wait for the rest instead of trickling in one by one
+            if (e.smart && !e.isRanged && sq.units.length > 2 && e.pos.y > sq.cy + 130 && sq.age < 40) { const t = e.currentTarget; if (!t || t.isDead || e.pos.distanceTo(t.pos) > 210) return e.pos.clone(); }
+            return null;
+        }
+        // Without a river, a squad still swings out along its own lane
+        function laneGoal(e, goal) {
+            const sq = e.squad; if (!sq || sq.lane === null || riverActive() || e.type === 'friendly' || sq.state !== 'attack') return goal;
+            if (e.pos.y < -60 && goal.y > 40 && Math.abs(e.pos.x - sq.lane) + Math.abs(e.pos.y + 25) > 60) return new Vec2(sq.lane, -25);
+            return goal;
+        }
+        // Good shooting ground within a few steps that still keeps the target in range
+        function shootingSpot(e, target) {
+            if (!e.smart || e.ground === 'hill' || e.type === 'friendly') return null;
+            let best = null, bd = 130;
+            for (const z of zones) {
+                if (z.kind === 'mud' || (z.kind === e.ground)) continue;
+                const d = Math.hypot(z.x - e.pos.x, z.y - e.pos.y) - z.r * 0.6, k = Math.min(1, Math.max(0, d / (d + z.r * 0.6 || 1)));
+                const x = e.pos.x + (z.x - e.pos.x) * k, y = e.pos.y + (z.y - e.pos.y) * k;
+                if (riverActive() && (y > riverY(x)) !== (e.pos.y > riverY(e.pos.x))) continue;
+                if (d < bd && Math.hypot(target.pos.x - x, target.pos.y - y) < e.attackRange * (z.kind === 'hill' ? HILL_RANGE : 1)) { bd = d; best = new Vec2(x, y); }
+            }
+            return best;
+        }
+
+        // ---------- Drawing the terrain (Classic and Ultra share the shapes; Ultra gets the finer paint) ----------
+        const _zoneArt = new Map();
+        const _hex = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255]; };
+        const _mixHex = (a, b, k) => { const p = _hex(a), q = _hex(b); return `rgb(${p.map((v, i) => Math.round(v + (q[i] - v) * k)).join(',')})`; };
+        function zoneArt(z) {
+            const fine = ultraOn(), key = z.seed + (fine ? 'u' : 'c') + (region().field || ''); let c = _zoneArt.get(key); if (c) return c;
+            if (_zoneArt.size > 40) _zoneArt.clear();
+            const R = region(), rnd = seededRand(z.seed), A = z.r * 1.414, B = z.r * 0.707, K = 2, pad = 26, H = z.kind === 'hill' ? 20 : 0;
+            c = document.createElement('canvas'); c.width = (A + pad) * 2 * K; c.height = ((B + pad) * 2 + H) * K; c.ox = A + pad; c.oy = B + pad;
+            const g = c.getContext('2d'); g.scale(K, K); g.translate(c.ox, c.oy);
+            const w1 = rnd() * 6, w2 = rnd() * 6, wob = a => 1 + 0.045 * Math.sin(a * 3 + w1) + 0.03 * Math.sin(a * 7 + w2);
+            const shape = (k, dy = 0) => { g.beginPath(); for (let i = 0; i < 72; i++) { const a = i / 72 * Math.PI * 2, q = wob(a) * k; g.lineTo(Math.cos(a) * A * q, Math.sin(a) * B * q + dy); } g.closePath(); };
+            const dots = (n, f) => { for (let i = 0; i < n; i++) { const a = rnd() * 6.283, d = Math.sqrt(rnd()) * 0.93; f(Math.cos(a) * A * d, Math.sin(a) * B * d, rnd()); } };
+            const field = R.field || '#6f8a45', stone = R.stone || '#8a7a66', T = R.tuft || ['#9aa65a', '#7c8a40'];
+            if (z.kind === 'hill') {
+                g.save(); g.filter = 'blur(5px)'; g.fillStyle = 'rgba(0,0,0,0.38)'; shape(1.02, H + 5); g.fill(); g.restore();
+                const dark = _mixHex(stone, '#1c120a', 0.55), lite = _mixHex(stone, '#ffffff', 0.05);
+                for (let k = H; k >= 0; k -= 1) { g.fillStyle = k > H - 2 ? dark : k % 7 < 2 ? _mixHex(stone, '#1c120a', 0.38) : _mixHex(stone, '#1c120a', 0.2 + k / H * 0.2); shape(1, k); g.fill(); }
+                for (let i = 0; i < 46; i++) {                                // broken rock and scree down the face
+                    const a = 0.05 + rnd() * 3.04, q = wob(a), x = Math.cos(a) * A * q, y = Math.sin(a) * B * q + 5 + rnd() * (H - 5), w = 5 + rnd() * 10, h = 3 + rnd() * 5, n = rnd();
+                    g.fillStyle = _mixHex(stone, '#1c120a', 0.5); g.beginPath(); g.moveTo(x - w * 0.6, y + h * 0.7); g.lineTo(x - w * 0.35, y - h * 0.5); g.lineTo(x + w * 0.3, y - h * 0.7); g.lineTo(x + w * 0.6, y + h * 0.7); g.fill();
+                    g.fillStyle = _mixHex(stone, '#ffffff', 0.04 + n * 0.16); g.beginPath(); g.moveTo(x - w * 0.5, y + h * 0.35); g.lineTo(x - w * 0.32, y - h * 0.5); g.lineTo(x + w * 0.3, y - h * 0.7); g.lineTo(x + w * 0.2, y + h * 0.2); g.fill();
+                }
+                const top = g.createLinearGradient(-A, -B, A * 0.6, B); top.addColorStop(0, _mixHex(field, '#fff4d0', 0.42)); top.addColorStop(1, _mixHex(field, T[0], 0.28)); g.fillStyle = top; shape(1); g.fill();
+                g.strokeStyle = _mixHex(field, '#fffbe8', 0.62); g.lineWidth = fine ? 2 : 3; shape(0.985); g.stroke();
+                g.save(); shape(0.98); g.clip(); for (let i = 0; i < 9; i++) { const a = rnd() * 6.283, d = rnd() * 0.7, s = 16 + rnd() * 26; g.fillStyle = i % 2 ? _mixHex(field, T[1], 0.4) : _mixHex(field, '#fff4d0', 0.5); g.globalAlpha = 0.3; g.beginPath(); g.ellipse(Math.cos(a) * A * d, Math.sin(a) * B * d, s, s * 0.42, 0, 0, 6.3); g.fill(); } g.globalAlpha = 1; g.restore();
+                g.save(); shape(0.98); g.clip();
+                dots(fine ? 420 : 60, (x, y, r) => { g.fillStyle = r < 0.5 ? 'rgba(60,40,10,0.13)' : 'rgba(255,248,215,0.17)'; g.fillRect(x, y, 1 + r * 2.4, 1 + r); });
+                g.restore();
+                for (let i = 0; i < (fine ? 60 : 26); i++) { const a = rnd() * 6.283, q = wob(a) * (0.93 + rnd() * 0.06), x = Math.cos(a) * A * q, y = Math.sin(a) * B * q; g.strokeStyle = T[i % 2]; g.lineWidth = 1.2; g.beginPath(); for (let k = -2; k <= 2; k++) { g.moveTo(x + k, y + 1); g.lineTo(x + k * 2.2, y - 4 - rnd() * 4); } g.stroke(); }
+            } else if (z.kind === 'mud') {
+                g.save(); if (fine) g.filter = 'blur(3px)'; g.fillStyle = 'rgba(70,45,24,0.6)'; shape(1.03); g.fill(); g.restore();
+                const m = g.createRadialGradient(0, 0, 4, 0, 0, A); m.addColorStop(0, '#33200f'); m.addColorStop(0.75, '#4a3018'); m.addColorStop(1, '#5f4226'); g.fillStyle = m; g.globalAlpha = 0.93; shape(0.96); g.fill(); g.globalAlpha = 1;
+                g.save(); shape(0.95); g.clip();
+                dots(fine ? 15 : 13, (x, y, r) => { const s = 9 + (1 - r) * 20; g.fillStyle = '#26170b'; g.beginPath(); g.ellipse(x, y + 1.4, s, s * 0.4, 0, 0, 6.3); g.fill(); g.fillStyle = r < 0.4 ? '#7f8f92' : '#5d4326'; g.globalAlpha = r < 0.4 ? 0.62 : 0.8; g.beginPath(); g.ellipse(x, y, s * 0.88, s * 0.32, 0, 0, 6.3); g.fill(); g.globalAlpha = 1; if (r < 0.4) { g.strokeStyle = 'rgba(235,245,245,0.6)'; g.lineWidth = 1; g.beginPath(); g.ellipse(x - s * 0.15, y - s * 0.07, s * 0.45, s * 0.12, 0, 3.4, 5.6); g.stroke(); } });
+                if (fine) dots(260, (x, y, r) => { g.fillStyle = r < 0.6 ? 'rgba(20,10,4,0.35)' : 'rgba(190,150,105,0.3)'; g.fillRect(x, y, 1 + r * 2, 1); });
+                g.restore();
+            } else {
+                g.save(); if (fine) g.filter = 'blur(6px)'; g.fillStyle = 'rgba(28,52,18,0.55)'; shape(1.0); g.fill(); g.restore();
+                g.fillStyle = 'rgba(30,60,22,0.35)'; shape(0.9); g.fill();
+            }
+            _zoneArt.set(key, c); return c;
+        }
+        function grassClump(v) {
+            const fine = ultraOn(), T = (region().tuft || ['#9aa65a', '#7c8a40']), key = 'g' + v + fine + T[0]; let c = _zoneArt.get(key); if (c) return c;
+            c = document.createElement('canvas'); c.width = 88; c.height = 92; c.ox = 22; c.oy = 40;
+            const g = c.getContext('2d'), rnd = seededRand(v * 97 + 5); g.scale(2, 2); g.translate(22, 40); g.lineCap = 'round';
+            const n = fine ? 30 : 15;
+            for (let i = 0; i < n; i++) {
+                const k = i / n, x = (rnd() - 0.5) * 20, h = 19 + rnd() * 17, l = x * 0.55 + (rnd() - 0.5) * 9, col = _mixHex(_mixHexH(T[i % 2]), '#1f4a1a', 0.5 - k * 0.45);
+                g.strokeStyle = col; g.lineWidth = fine ? 1.5 : 2.4; g.beginPath(); g.moveTo(x, 2 + k * 2); g.quadraticCurveTo(x + l * 0.2, -h * 0.6, x + l, -h); g.stroke();
+                if (i % 5 === 0) { g.strokeStyle = _mixHex('#e8d28a', _mixHexH(T[0]), 0.3); g.lineWidth = 2.6; g.beginPath(); g.moveTo(x + l * 0.86, -h * 0.9); g.lineTo(x + l * 1.08, -h - 4); g.stroke(); }
+            }
+            _zoneArt.set(key, c); return c;
+        }
+        const _mixHexH = h => /^#[0-9a-f]{6}$/i.test(h) ? h : '#8a9a50';
+        function drawZones(g) {        // lying on the ground, under everyone
+            for (const z of zones) {
+                const p = toIso(z.x, z.y); if (Math.abs(p.x - toIso(camera.x, camera.y).x) > viewW / 2 + 180) continue;
+                const c = zoneArt(z); g.drawImage(c, p.x - c.ox, p.y - c.oy, c.width / 2, c.height / 2);
+            }
+        }
+        function eachGrass(fn) {       // long grass stands up among the units: fn(depth, draw)
+            const cam = toIso(camera.x, camera.y), t = performance.now();
+            for (const z of zones) if (z.plants) for (const q of z.plants) {
+                const p = toIso(q.x, q.y); if (Math.abs(p.x - cam.x) > viewW / 2 + 40 || Math.abs(p.y - cam.y) > viewH / 2 + 60) continue;
+                fn(p.y, g => { const c = grassClump(q.v), k = Math.sin(t * 0.0016 + q.ph + q.x * 0.01) * 0.07; g.save(); g.translate(p.x, p.y); g.transform(1, 0, -k, 1, 0, 0); g.scale(q.s, q.s); g.globalAlpha *= 0.93; g.drawImage(c, -c.ox, -c.oy, c.width / 2, c.height / 2); g.restore(); });
+            }
+        }
+        const GROUND_TAGS = { hill: ['⛰ High ground', '#fde68a'], bush: ['🌿 Hidden in the grass', '#bbf7d0'], mud: ['🐌 Slowed by mud', '#fed7aa'] };
+        function groundTag(g, x, y, text, col) {
+            g.save(); g.font = '700 11px Inter,system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+            const w = g.measureText(text).width + 14; g.fillStyle = 'rgba(20,13,8,0.82)'; g.beginPath(); g.roundRect(x - w / 2, y - 9, w, 18, 9); g.fill(); g.strokeStyle = col; g.lineWidth = 1; g.globalAlpha = 0.8; g.stroke(); g.globalAlpha = 1;
+            g.fillStyle = col; g.fillText(text, x, y + 0.5); g.restore();
+        }
+        function drawGroundTags(g) {   // over the King, and on the tower you are about to place
+            if (!zones.length || gameState !== 'playing') return;
+            if (player && !player.isDead && !player.leap) { let k = groundOf(player); if (k === 'bush' && player.revealed > 0) k = null; if (k) { const p = toIso(player.pos.x, player.pos.y); groundTag(g, p.x, p.y + 24, ...GROUND_TAGS[k]); } }
+            if (buildMode && hoverScreen) { const w = screenToWorld(hoverScreen.x, hoverScreen.y), z = zoneAt(w.x, w.y); if (z && z.kind === 'hill') { const p = toIso(w.x, w.y); groundTag(g, p.x, p.y + 28, '⛰ Tower range +25%', '#fde68a'); } }
+        }
+        // A short legend at the start of the first two battles; after that just the battlefield's name
+        let terrainCards = 0, terrainCardTimer = 0;
+        function showTerrainCard() {
+            document.getElementById('terrain-card')?.remove();
+            if (terrainCards >= 2 || isIslandMode || gameState !== 'playing') return; terrainCards++;
+            const el = document.createElement('div'); el.id = 'terrain-card';
+            el.style.cssText = 'position:fixed;left:50%;bottom:74px;transform:translateX(-50%);z-index:58;pointer-events:none;width:max-content;max-width:calc(100vw - 32px);background:rgba(24,16,10,0.9);border:1px solid rgba(214,170,110,0.45);border-radius:14px;padding:10px 16px;color:#f3e6cf;font:500 13px/1.55 Inter,system-ui,sans-serif;transition:opacity .5s';
+            const has = k => zones.some(z => z.kind === k), rows = [has('hill') && ['⛰', 'High ground: hit 25% harder, shoot 25% further'], has('bush') && ['🌿', 'Long grass: hides you, and arrows do half damage'], has('mud') && ['🐌', 'Mud: slows everyone down'], obstacles.length && ['🪨', 'Rocks: stop arrows and block the way']].filter(Boolean);
+            if (!rows.length) return;
+            el.innerHTML = `<div style="font-weight:800;color:#fde68a;margin-bottom:3px">${battlefield || 'Use the ground'}</div>` + rows.map(r => `<div style="display:flex;gap:8px"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('');
+            document.body.appendChild(el);
+            setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 600); }, 8000);
+        }
+
         const RANDMAP_KEY = 'gungang_randmap';
         let randomMap = (() => { try { return localStorage.getItem(RANDMAP_KEY) === '1'; } catch (_) { return false; } })();
         function setRandomMap(on) {
@@ -8013,7 +8409,7 @@ applyLanguage();
                 const x = x0 + i * C, y = y0 + j * C;
                 if (seaDepth(x, y) > -14) return false;
                 if (riverActive() && Math.abs(y - riverY(x)) < RIVER.halfW + 6 && nearBridge(x, -8) === null) return false;
-                for (const o of obs) if (Math.hypot(o.x - x, o.y - y) < o.r + 16) return false;
+                for (const o of obs) if (Math.hypot(o.x - x, o.y - y) < o.r + 24) return false;
                 return true;
             };
             const cell = (x, y) => [Math.round((x - x0) / C), Math.round((y - y0) / C)];
@@ -8055,22 +8451,6 @@ applyLanguage();
                 out.sort((a, b) => a - b);
             }
             BRIDGES = out;
-            // thickets and hills: anywhere except right on the bases, the bridgeheads or the water
-            for (let attempt = 0; attempt < 40; attempt++) {
-                const obs = [], n = 14 + Math.floor(Math.random() * 16);
-                for (let i = 0; i < n * 3 && obs.length < n; i++) {
-                    const type = Math.random() > 0.55 ? 'mesa' : 'rock', r = type === 'mesa' ? 45 : 18;
-                    const x = R(FIELD.minX + 40, FIELD.maxX - 40), y = R(FIELD.minY + 40, FIELD.maxY - 40);
-                    if (nearKeepClear(x, y, r)) continue;
-                    if (riverActive() && Math.abs(y - riverY(x)) < RIVER.halfW + r + 20) continue;
-                    if (seaDepth(x, y) > -r - 30) continue;
-                    if (riverActive() && BRIDGES.some(b => Math.abs(x - b) < 90 + r && Math.abs(y - riverY(b)) < 160)) continue;
-                    if (obs.some(o => Math.hypot(o.x - x, o.y - y) < o.r + r + 10)) continue;
-                    obs.push({ x, y, r, type });
-                }
-                if (mapIsConnected(obs)) return obs;
-            }
-            return [];
         }
         let mapIsRandom = false;
         function startLevel() {
@@ -8078,8 +8458,7 @@ applyLanguage();
 
             currentTerrain = LEVELS[currentLevel - 1].terrain || 'river';
             const shuffle = randomMap && currentTerrain !== 'melbourne';
-            let randomObs = null;
-            if (shuffle) { randomObs = randomiseMap(); mapIsRandom = true; }
+            if (shuffle) { randomiseMap(); mapIsRandom = true; }
             else {
                 BRIDGES = TERRAIN_BRIDGES[currentTerrain];
                 if (mapIsRandom) { Object.assign(MAPV, MAP_DEFAULT); mapIsRandom = false; }
@@ -8098,22 +8477,9 @@ applyLanguage();
             buildings.push(new Building('cannon', 130 * w, -320, false));
             syncBaseTowers();
 
-            obstacles = [];
-            if (randomObs) for (const o of randomObs) obstacles.push(new Obstacle(o.x, o.y, o.type));
-            // Procedurally generate terrain features (hills, rocks, narrow paths)
-            for (let i = 0; i < (randomObs ? 0 : 15); i++) {
-                let ox = (Math.random() - 0.5) * 1200;
-                let oy = (Math.random() - 0.5) * 700;
-                
-                // Keep the spawn areas and direct middle path somewhat clear
-                if (Math.abs(ox) < 180 && Math.abs(oy) > 180) continue; 
-                if (Math.abs(ox) < 60) continue; 
-                
-                if (riverActive() && Math.abs(oy - riverY(ox)) < RIVER.halfW + 70) continue;
-                if (seaDepth(ox, oy) > -80) continue;
-                if (riverActive() && BRIDGES.some(b => Math.abs(ox - b) < 90)) continue;
-                obstacles.push(new Obstacle(ox, oy, Math.random() > 0.6 ? 'mesa' : 'rock'));
-            }
+            // a different battlefield every time: ridges, high ground, long grass and mud
+            obstacles = layBattlefield().map(o => new Obstacle(o.x, o.y, o.type));
+            resetCommand();
 
             if(player) {
                 player.pos.x = 0; player.pos.y = 280;
@@ -8146,6 +8512,7 @@ applyLanguage();
             showToast(region().state);
             { const tr = LEVELS[currentLevel - 1].tribes.map(t => TRIBE_NAMES[t]);
               if (tr.length > 1) showWaveBanner(tr.length > 2 ? 'The three tribes unite' : 'An alliance of tribes', `${tr.slice(0, -1).join(', ')} and ${tr[tr.length - 1]} have joined forces against the Gungarians. Expect warriors of ${tr.length > 2 ? 'every' : 'both'} tribe${tr.length > 2 ? '' : 's'} in every wave.`); }
+            document.getElementById('terrain-card')?.remove(); clearTimeout(terrainCardTimer); terrainCardTimer = setTimeout(() => { if (gameState !== 'playing') return; if (terrainCards < 2) showTerrainCard(); else if (battlefield) showToast(battlefield); }, 2600);
             wildSpawnTimer = 10;
             bossWaveCleared = false;
             if (pendingBuild) cancelPendingBuild(true);
@@ -8185,7 +8552,7 @@ applyLanguage();
             isIslandMode = true; islandWave = 1; gameState = 'playing';
             hud.style.display = 'flex'; modal.style.display = 'none'; document.getElementById('restart-btn').style.display = 'block';
 
-            playerBase = null; enemyBase = null; buildings = []; obstacles = [];
+            playerBase = null; enemyBase = null; buildings = []; obstacles = []; zones = []; navGrid = null; resetCommand();
             entities = entities.filter(e => e === player || e.type === 'friendly');
             setTimeout(() => { for (let i = 0; i < 6; i++) spawnWildAnimal(); }, 50);
 
@@ -8308,7 +8675,7 @@ applyLanguage();
             isIslandMode = true; islandWave = 1; gameState = 'playing';
             hud.style.display = 'flex'; modal.style.display = 'none'; document.getElementById('restart-btn').style.display = 'block';
 
-            playerBase = null; enemyBase = null; buildings = []; obstacles = [];
+            playerBase = null; enemyBase = null; buildings = []; obstacles = []; zones = []; navGrid = null; resetCommand();
             entities = entities.filter(e => e === player || e.type === 'friendly');
             setTimeout(() => { for (let i = 0; i < 6; i++) spawnWildAnimal(); }, 50);
 
@@ -8521,6 +8888,7 @@ applyLanguage();
                     }
                 }
 
+                updateEnemyCommand(dt);
                 // formation and guard slots, handed out once per frame
                 formCount = 0; escortCount = 0;
                 let guardN = 0;
@@ -8635,8 +9003,10 @@ applyLanguage();
                 ctx.fill();
             }
 
+            drawZones(ctx);
             // Depth Sorting Queue
             let renderQueue = [];
+            eachGrass((isoY, fn) => renderQueue.push({ isoY, draw: () => fn(ctx) }));
             
             if (playerBase && !playerBase.isDead) renderQueue.push({ isoY: toIso(playerBase.pos.x, playerBase.pos.y).y, draw: () => playerBase.draw(ctx) });
             if (enemyBase && !enemyBase.isDead) renderQueue.push({ isoY: toIso(enemyBase.pos.x, enemyBase.pos.y).y, draw: () => enemyBase.draw(ctx) });
@@ -8744,7 +9114,7 @@ applyLanguage();
             drawStrikeMarks(ctx, timestamp);
             drawBaseFocus(ctx, timestamp);
             drawPendingBuild(ctx);
-            drawBuildGhost(ctx);
+            drawBuildGhost(ctx); drawGroundTags(ctx);
             drawLeapReticle(ctx);
             drawAimBrackets(ctx, timestamp);
 
