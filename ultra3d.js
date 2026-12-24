@@ -718,14 +718,16 @@ const P = new Float64Array(16), eye = new T3.Vector3(), fwd = new T3.Vector3(), 
 let focal = 1, camReady = false, flat2d = 0, joyCall = false, active = false;
 const LIVE = new Set(['playing', 'paused', 'quiz', 'transitioning', 'gameover', 'victory']);
 const in3D = () => active && camReady && !flat2d && LIVE.has(gameState) && gfxMode === 'ultra';
+const isPhone = () => document.body.classList.contains('phone'), isTablet = () => document.body.classList.contains('tablet');
+// how far back the camera sits by default: small screens see more of the field, big monitors come a little closer
+const roomy = () => { const s = Math.min(viewW, viewH); return isPhone() ? 1.35 : s < 700 ? 1.15 : s < 950 ? 1 : 0.88; };
+const eyeAt = (yaw, pitch, out) => { const D = viewH / (2 * Math.SQRT2 * TANF) * 1.1 * view.zoom * view.giant * roomy(), a = yaw + Math.PI / 4, cp = Math.cos(pitch); out.set(aimAt.x + D * cp * Math.sin(a), aimAt.y + D * Math.sin(pitch), aimAt.z + D * cp * Math.cos(a)); const floor = heightAt(out.x, out.z) + 26; if (out.y < floor) out.y = floor; return out; };
 function placeCamera(dt) {
     const k = calm ? 1 : 1 - Math.exp(-dt * 11);
     view.yaw += (view.yawT - view.yaw) * k; view.pitch += (view.pitchT - view.pitch) * k; view.zoom += (view.zoomT - view.zoom) * k;
     const giant = [isaac, ...entities.filter(e => e.lapis)].find(g => g && !g.isDead && player && g.pos.distanceTo(player.pos) < 700), gz = giant ? (giant.isaac ? 1.55 : 1.15) : 1; view.giant += (gz - view.giant) * Math.min(1, dt * 2);
     const g = standAt(camera.x, camera.y); view.gh += (Math.max(-6, g) - view.gh) * Math.min(1, dt * 5 + 0.02);
-    const D = viewH / (2 * Math.SQRT2 * TANF) * 1.1 * view.zoom * view.giant, a = view.yaw + Math.PI / 4, cp = Math.cos(view.pitch);
-    aimAt.set(camera.x, view.gh + 4, camera.y); eye.set(aimAt.x + D * cp * Math.sin(a), aimAt.y + D * Math.sin(view.pitch), aimAt.z + D * cp * Math.cos(a));
-    const floor = heightAt(eye.x, eye.z) + 26; if (eye.y < floor) eye.y = floor;
+    aimAt.set(camera.x, view.gh + 4, camera.y); eyeAt(view.yaw, view.pitch, eye);
     cam3.position.copy(eye); cam3.up.set(0, 1, 0); cam3.lookAt(aimAt); cam3.updateMatrixWorld(); cam3.updateProjectionMatrix(); PV.multiplyMatrices(cam3.projectionMatrix, cam3.matrixWorldInverse); P.set(PV.elements);
     const E = cam3.matrixWorld.elements; rgt.set(E[0], E[1], E[2]); upv.set(E[4], E[5], E[6]); fwd.set(-E[8], -E[9], -E[10]); focal = viewH / 2 / TANF; camReady = true;
 }
@@ -765,7 +767,15 @@ function sightLines() {              // whose view is blocked; a few units each 
     for (let i = 0; i < entities.length; i++) { const e = entities[i]; if (e.isDead) continue; if (i % 4 === turn || e._hid === undefined) { const h = tallOf(e), f = e._foot === undefined ? footOf(e) : e._foot; e._hid = !e.isaac && !e.lapis && Math.abs(e.pos.x - camera.x) < R && Math.abs(e.pos.y - camera.y) < R && covered(e.pos.x, f + h * 0.85, e.pos.y) && covered(e.pos.x, f + h * 0.4, e.pos.y); } if (e._hid && !isBlueSide(e) && e.type !== 'wild' && e._see) n++; }
     return n;
 }
-const viewReach = () => Math.max(240, Math.sqrt(viewW * viewH / Math.PI) * 0.92);
+// turn to the nearest angle from which the fewest enemies are out of sight
+function reveal() {
+    const R = viewReach(), foes = entities.filter(e => !e.isDead && !isBlueSide(e) && e.type !== 'wild' && !e.isaac && !e.lapis && Math.hypot(e.pos.x - camera.x, e.pos.y - camera.y) < R); if (!foes.length) return;
+    const real = eye.clone(); let best = null;
+    try { for (const p of [view.pitchT, 1.05]) for (let i = 0; i < 24; i++) { const y = view.yaw + i * TAU / 24; eyeAt(y, p, eye); let n = 0; for (const e of foes) { const h = tallOf(e), f = e._foot === undefined ? footOf(e) : e._foot; if (covered(e.pos.x, f + h * 0.85, e.pos.y) && covered(e.pos.x, f + h * 0.4, e.pos.y)) n++; } const turnBy = angDiff(view.yaw, y), s = n * 10 + Math.abs(turnBy) + (p !== view.pitchT ? 3 : 0); if (!best || s < best.s) best = { s, y: view.yaw + turnBy, p }; } }
+    finally { eye.copy(real); }
+    view.vel = 0; view.yawT = best.y; view.pitchT = best.p;
+}
+const viewReach = () => Math.max(240, Math.sqrt(viewW * viewH / Math.PI) * 0.92) * roomy();
 
 /* ============================================================================
    8. EFFECTS
@@ -911,9 +921,9 @@ function bubble(x, px, py, t, col) { x.font = 'italic 700 14px Inter, system-ui,
 const Ultra3D = {
     ready: true, is3D: true, tier: 2, lockTier: false, view, _at: NaN, _ms: 0, _n: 0, _skip: 0, _slow: 0,
     pixelScale() {
-        const d = window.devicePixelRatio || 1; let q = Math.min(d, [1, 1.35, 2][this.tier]); const area = viewW * viewH * q * q; if (area > 4.4e6) q = Math.sqrt(4.4e6 / (viewW * viewH));
+        const d = window.devicePixelRatio || 1; let q = Math.min(d, (isPhone() ? [1.25, 1.6, 2] : [1, 1.35, 2])[this.tier]); const most = isTablet() ? 3.4e6 : 4.4e6; if (viewW * viewH * q * q > most) q = Math.sqrt(most / (viewW * viewH));      // phones: small sharp screens; tablets: many pixels, modest graphics chips
         R3.setPixelRatio(q); R3.setSize(viewW, viewH, false); cam3.aspect = viewW / Math.max(1, viewH); cam3.updateProjectionMatrix();
-        const s = this.tier > 0; if (R3.shadowMap.enabled !== s) { R3.shadowMap.enabled = s; sun.castShadow = s; for (const k of [matLit, matBaked, matGrass]) k.needsUpdate = true; } const z = this.tier > 1 ? 2048 : 1024; if (sun.shadow.mapSize.x !== z) { sun.shadow.mapSize.set(z, z); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } } detail = this.tier;
+        const s = this.tier > 0; if (R3.shadowMap.enabled !== s) { R3.shadowMap.enabled = s; sun.castShadow = s; for (const k of [matLit, matBaked, matGrass]) k.needsUpdate = true; } const z = this.tier > 1 ? isPhone() ? 1536 : 2048 : 1024; if (sun.shadow.mapSize.x !== z) { sun.shadow.mapSize.set(z, z); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } } detail = isPhone() ? Math.min(1, this.tier) : this.tier;
         return Math.min(d, 2);
     },
     modeChanged() { active = gfxMode === 'ultra'; glCanvas.style.display = active ? 'block' : 'none'; Painted.ready = false; Painted.modeChanged(); if (active) { this.tier = 2; this._n = this._ms = this._slow = 0; this._at = NaN; built = null; } panel.sync(); },
@@ -952,14 +962,14 @@ function steer(dt) {
     if (view.vel) { view.yawT += view.vel * dt; view.vel *= Math.exp(-dt * 4.5); if (Math.abs(view.vel) < 0.03) view.vel = 0; }
 }
 const typing = e => /^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '');
-document.addEventListener('keydown', e => { if (!in3D() || e.ctrlKey || e.metaKey || e.altKey || typing(e)) return; const k = e.key.toLowerCase(); if (k === 'q' || k === 'e') KEYS.add(k); else if (k === 'r' && !e.repeat) resetView(); });
+document.addEventListener('keydown', e => { if (!in3D() || e.ctrlKey || e.metaKey || e.altKey || typing(e)) return; const k = e.key.toLowerCase(); if (k === 'q' || k === 'e') KEYS.add(k); else if (k === 'r' && !e.repeat) resetView(); else if (k === 'v' && !e.repeat) reveal(); });
 document.addEventListener('keyup', e => KEYS.delete(e.key.toLowerCase())); window.addEventListener('blur', () => { KEYS.clear(); held.turn = 0; mouse.on = false; touches.clear(); });
-const mouse = { on: false, x: 0, y: 0, moved: 0 }, touches = new Map(); let synth = false, pinch = null, lastTouch = 0;
+const mouse = { on: false, x: 0, y: 0, moved: 0 }, touches = new Map(); const ABOVE = 46; let synth = false, pinch = null;
 const stop = e => { e.stopImmediatePropagation(); if (e.cancelable) e.preventDefault(); };
 function click3(e, type = 'touch') { synth = true; try { const o = { bubbles: true, cancelable: true, clientX: e.clientX, clientY: e.clientY, button: 0, pointerId: e.pointerId, pointerType: type, isPrimary: true }; canvas.dispatchEvent(new PointerEvent('pointerdown', Object.assign({ buttons: 1 }, o))); canvas.dispatchEvent(new PointerEvent('pointerup', Object.assign({ buttons: 0 }, o))); } finally { synth = false; } }
 document.addEventListener('pointerdown', e => {
     if (synth || e.target !== canvas || !in3D()) return;
-    if (e.pointerType === 'touch') { touches.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: performance.now(), drag: false }); view.vel = 0; pinch = null; if (touches.size > 1) for (const t of touches.values()) t.drag = true; stop(e); return; }
+    if (e.pointerType === 'touch') { touches.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: performance.now(), drag: false }); view.vel = 0; pinch = null; if (touches.size > 1) { for (const t of touches.values()) { t.drag = true; t.build = false; } if (buildMode) hoverScreen = null; } else if (buildMode) { touches.get(e.pointerId).build = true; hoverScreen = { x: e.clientX, y: e.clientY }; } stop(e); return; }
     if (e.button !== 0) { Object.assign(mouse, { on: true, x: e.clientX, y: e.clientY, moved: 0 }); try { canvas.setPointerCapture(e.pointerId); } catch (_) {} stop(e); }
 }, true);
 document.addEventListener('pointermove', e => {
@@ -968,17 +978,18 @@ document.addEventListener('pointermove', e => {
         const t = touches.get(e.pointerId); if (!t) return; stop(e); const dx = e.clientX - t.x, dy = e.clientY - t.y;
         if (!t.drag && Math.hypot(e.clientX - t.x0, e.clientY - t.y0) < 9) return; if (!t.drag) { t.drag = true; t.x = e.clientX; t.y = e.clientY; t.at = performance.now(); return; }
         t.x = e.clientX; t.y = e.clientY;
+        if (t.build && buildMode) { hoverScreen = { x: t.x, y: t.y - ABOVE }; return; }      // the tower floats just above the finger
         if (touches.size === 1) { const now = performance.now(), el = Math.max(8, now - (t.at || now)); t.at = now; t.v = lerp(t.v || 0, -dx * 0.0062 / el * 1000, 0.4); spinBy(dx, dy * 0.7); }
         else { const [a, b] = [...touches.values()], q = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, a: Math.atan2(b.y - a.y, b.x - a.x), y: (a.y + b.y) / 2 }; if (pinch) { zoomBy(pinch.d / q.d); view.yawT -= angDiff(pinch.a, q.a); view.pitchT = clamp(view.pitchT + (q.y - pinch.y) * 0.005, PITCH_MIN, PITCH_MAX); used(); } pinch = q; }
         return;
     }
     if (!mouse.on && (e.buttons & 6) && e.target === canvas) Object.assign(mouse, { on: true, x: e.clientX, y: e.clientY, moved: 9 });
-    if (mouse.on) { if (!(e.buttons & 6)) { mouse.on = false; return; } const dx = e.clientX - mouse.x, dy = e.clientY - mouse.y; mouse.x = e.clientX; mouse.y = e.clientY; mouse.moved += Math.abs(dx) + Math.abs(dy); if (mouse.moved > 5) spinBy(dx, dy); stop(e); }
+    if (mouse.on) { if (!(e.buttons & 6)) { mouse.on = false; return; } const dx = e.clientX - mouse.x, dy = e.clientY - mouse.y; mouse.x = e.clientX; mouse.y = e.clientY; mouse.moved += Math.abs(dx) + Math.abs(dy); if (mouse.moved > 5) { if (!buildMode) canvas.style.cursor = 'grabbing'; spinBy(dx, dy); } stop(e); }
 }, true);
 const lift = e => {
     if (synth) return;
-    if (e.pointerType === 'touch') { const t = touches.get(e.pointerId); if (!t) return; touches.delete(e.pointerId); pinch = null; if (e.type === 'pointerup') { stop(e); if (!t.drag && in3D()) click3(e); else if (!touches.size && t.at && performance.now() - t.at < 70 && !calm) view.vel = clamp(t.v || 0, -5, 5); } for (const q of touches.values()) { q.at = 0; q.v = 0; } return; }
-    if (mouse.on && !(e.buttons & 6)) { mouse.on = false; if (e.type === 'pointerup' && mouse.moved <= 5 && e.button === 2 && in3D()) click3(e, 'mouse'); stop(e); }        // a plain right click still sends the King there
+    if (e.pointerType === 'touch') { const t = touches.get(e.pointerId); if (!t) return; touches.delete(e.pointerId); pinch = null; if (t.build) hoverScreen = null; if (e.type === 'pointerup') { stop(e); if (t.build && buildMode && in3D()) click3({ clientX: e.clientX, clientY: e.clientY - (t.drag ? ABOVE : 0), pointerId: e.pointerId }); else if (!t.drag && in3D()) click3(e); else if (!touches.size && t.at && performance.now() - t.at < 70 && !calm) view.vel = clamp(t.v || 0, -5, 5); } for (const q of touches.values()) { q.at = 0; q.v = 0; } return; }
+    if (mouse.on && !(e.buttons & 6)) { mouse.on = false; canvas.style.cursor = buildMode ? 'none' : ''; if (e.type === 'pointerup' && mouse.moved <= 5 && e.button === 2 && in3D()) click3(e, 'mouse'); stop(e); }        // a plain right click still sends the King there
 };
 document.addEventListener('pointerup', lift, true); document.addEventListener('pointercancel', lift, true);
 canvas.addEventListener('wheel', e => { if (!in3D()) return; e.preventDefault(); const u = e.deltaMode === 1 ? 30 : 1; if (e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) { view.yawT += (e.deltaX || e.deltaY) * u * 0.004; used(); } else zoomBy(Math.exp(clamp(e.deltaY * u, -240, 240) * (e.ctrlKey ? 0.01 : 0.0013))); }, { passive: false });
@@ -990,26 +1001,29 @@ const panel = (() => {
     #cam3 button:hover { background: rgba(66,42,20,0.95); } #cam3 button:active { background: #b4701f; }
     #cam3 button:focus-visible { outline: 2px solid #ffd873; outline-offset: 2px; }
     #cam3 #cam-home { width: 50px; height: 50px; } #cam3 svg { width: 46px; height: 46px; display: block; }
-    #hid3 { position: absolute; right: 10px; top: calc(36% + 60px); display: none; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 99px; background: rgba(120,20,16,0.9); border: 1px solid rgba(255,170,140,0.6); color: #fff; font: 700 12px Inter, system-ui, sans-serif; box-shadow: 0 3px 12px rgba(0,0,0,0.45); }
+    #hid3 { pointer-events: auto; cursor: pointer; touch-action: manipulation; position: absolute; right: 10px; top: calc(36% + 60px); display: none; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 99px; background: rgba(120,20,16,0.9); border: 1px solid rgba(255,170,140,0.6); color: #fff; font: 700 12px Inter, system-ui, sans-serif; box-shadow: 0 3px 12px rgba(0,0,0,0.45); }
     #hint3 { position: absolute; right: 10px; top: calc(36% + 96px); width: 196px; padding: 9px 13px; border-radius: 12px; background: rgba(26,17,10,0.9); border: 1px solid rgba(255,214,150,0.45); color: #fff3e2; font: 600 12px/1.45 Inter, system-ui, sans-serif; transition: opacity 0.5s; box-shadow: 0 6px 22px rgba(0,0,0,0.5); }
-    @media (max-height: 480px) { #cam3 { top: 27%; } #hid3 { top: calc(27% + 54px); } #hint3 { right: 204px; top: 27%; } }
     #hint3 b { color: #ffd873; display: block; font-size: 13px; margin-bottom: 2px; }`; document.head.appendChild(css);
     const box = document.createElement('div'); box.id = 'cam3'; box.innerHTML = `<button id="cam-l" title="Spin left (Q)" aria-label="Spin left (Q)">⟲</button><button id="cam-home" title="Reset the view (R)" aria-label="Reset the view (R)"><svg viewBox="-23 -23 46 46" aria-hidden="true"><g id="cam-dial" stroke="#d6aa6e" stroke-width="1.6"><path d="M0-20V-15M0 20V15M-20 0H-15M20 0H15"/></g><path id="cam-foe" d="M0-14L6 4L0 0L-6 4Z" fill="#ff5a4d" stroke="#2a0a08" stroke-width="1"/><circle r="2.6" fill="#6fd0ff"/></svg></button><button id="cam-r" title="Spin right (E)" aria-label="Spin right (E)">⟳</button>`;
-    const chip = document.createElement('div'); chip.id = 'hid3'; chip.innerHTML = '<span aria-hidden="true">👁</span><b></b><span>hidden: spin to look</span>'; hud.append(box, chip);
+    const chip = document.createElement('button'); chip.id = 'hid3'; chip.title = 'Turn the view to where you can see them (V)'; chip.innerHTML = '<span aria-hidden="true">👁</span><b></b><span></span>'; chip.addEventListener('click', () => { reveal(); chip.blur(); }); hud.append(box, chip);
     const q = s => box.querySelector(s), num = chip.querySelector('b'), dial = q('#cam-dial'), foe = q('#cam-foe');
     for (const [s, d] of [['#cam-l', -1], ['#cam-r', 1]]) { const b = q(s), up = () => { held.turn = 0; }; b.addEventListener('pointerdown', e => { held.turn = d; try { b.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault(); }); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(n, up); b.addEventListener('contextmenu', e => e.preventDefault()); b.addEventListener('click', e => { if (e.detail === 0) view.yawT += d * 0.5; }); }
     q('#cam-home').addEventListener('click', e => { resetView(); e.currentTarget.blur(); });
-    let hints = 0, tip = null, timer = 0, n0 = -1, since = 0;
+    let word = '', hints = 0, tip = null, timer = 0, n0 = -1, since = 0;
     return {
         sync() { const s = active && LIVE.has(gameState) ? 'flex' : 'none'; if (box.style.display !== s) box.style.display = s; if (s === 'none') { chip.style.display = 'none'; n0 = -1; } },
         update(n) {
             this.sync(); const a = view.yaw + Math.PI / 4; dial.setAttribute('transform', `rotate(${(view.yaw * 180 / Math.PI).toFixed(1)})`);
             if (player && enemyBase && !enemyBase.isDead) { const dx = enemyBase.pos.x - camera.x, dy = enemyBase.pos.y - camera.y; foe.style.display = ''; foe.setAttribute('transform', `rotate(${(Math.atan2(dx * Math.cos(a) - dy * Math.sin(a), -dx * Math.sin(a) - dy * Math.cos(a)) * 180 / Math.PI).toFixed(1)})`); } else foe.style.display = 'none';
-            if (n !== n0 && performance.now() - since > (n > n0 ? 350 : 700)) { since = performance.now(); n0 = n; num.textContent = n; chip.style.display = n > 0 && gameState === 'playing' ? 'flex' : 'none'; }
+            if (n !== n0 && performance.now() - since > (n > n0 ? 350 : 700)) { since = performance.now(); n0 = n; num.textContent = n; if (n > 0) { const w = document.body.classList.contains('touch') ? 'hidden: tap to look' : 'hidden: click to look'; if (word !== w) chip.lastChild.textContent = word = w; } chip.style.display = n > 0 && gameState === 'playing' ? 'flex' : 'none'; }
         },
         hint() {
-            if (hints++ > 1) return; tip?.remove(); clearTimeout(timer); const touch = document.body.classList.contains('touch') || matchMedia('(pointer: coarse)').matches; tip = document.createElement('div'); tip.id = 'hint3'; const b = document.createElement('b'), p = document.createElement('span');
-            b.textContent = 'Spin the world to find hidden enemies'; p.textContent = touch ? 'Drag one finger to spin. Use two fingers to zoom and tilt. Tap to move or attack.' : 'Drag with the right mouse button, or hold Q or E. Scroll to zoom, R to reset.'; tip.append(b, p); hud.appendChild(tip); timer = setTimeout(() => this.done(), 11000);
+            if (hints++ > 1) return; tip?.remove(); clearTimeout(timer);
+            if (isPhone()) timer = setTimeout(() => { if (LIVE.has(gameState) && active) this.show(); }, 9200); else this.show();      // a phone has room for one card at a time
+        },
+        show() {
+            const touch = document.body.classList.contains('touch'); tip = document.createElement('div'); tip.id = 'hint3'; const b = document.createElement('b'), p = document.createElement('span');
+            b.textContent = 'Spin the world to find hidden enemies'; p.textContent = touch ? 'Drag one finger to spin. Use two fingers to zoom and tilt. Tap to move or attack.' : 'Drag with the right mouse button, or hold Q or E. Scroll to zoom, R to reset. Arrow keys walk the King.'; tip.append(b, p); hud.appendChild(tip); timer = setTimeout(() => this.done(), 11000);
         },
         done() { if (tip) { const t = tip; tip = null; t.style.opacity = '0'; setTimeout(() => t.remove(), 600); } }
     };
@@ -1044,10 +1058,11 @@ const mine3 = () => window.Ultra === Ultra3D && ultraOn();
 const _explode3 = explode; explode = function (pos, radius, dmg, owner) { if (mine3()) blast(pos, clamp(radius / 70, 0.6, 1.7)); return _explode3(pos, radius, dmg, owner); };
 const _spawn3 = spawnParticles; spawnParticles = function (pos, color, count) { if (mine3()) { if (count >= 40) blast(pos, 1.7); else addFx({ k: 'hit', x: pos.x, y: pos.y, z: standAt(pos.x, pos.y) + 18, r: 9 + Math.min(count, 16), life: 0.16 }); count = Math.min(count, 26); } return _spawn3(pos, color, count); };
 
+btnCannon.addEventListener('click', () => { if (in3D() && buildMode && document.body.classList.contains('touch')) showToast('Drag to place the tower, then let go'); });
 function usePainted(why) {      // the painted Ultra is always there to fall back on
     if (window.Ultra !== Ultra3D) return; active = false; glCanvas.style.display = 'none'; panel.sync(); window.Ultra = Painted; Painted.ready = true; setGfxMode(gfxMode); if (why && gameState === 'playing') showToast(why);
 }
 glCanvas.addEventListener('webglcontextlost', e => { e.preventDefault(); usePainted(); });
-Ultra3D._debug = { scene, cam3, R3, proj, heightAt, standAt, covered, get fx() { return fx; }, layers: { Solid, Glow, Mark, Shade, Ghost }, usePainted, get occluders() { return occluders; }, refreshWorld };
+Ultra3D._debug = { reveal, scene, cam3, R3, proj, heightAt, standAt, covered, get fx() { return fx; }, layers: { Solid, Glow, Mark, Shade, Ghost }, usePainted, get occluders() { return occluders; }, refreshWorld };
 window.Ultra = Ultra3D; Painted.ready = false; setGfxMode(gfxMode);
 })();

@@ -11,6 +11,10 @@
   **Ultra is now real 3D**: the whole game (land, water, trees, buildings, warriors, all 41 animals, vehicles, giants and effects) is low-poly 3D. Drag with the right mouse button (or hold Q / E, or drag one finger) to spin the view; scroll or pinch to zoom; R resets.
 - **找出隐藏的敌人**：树木、岩石、山丘和商店会真正挡住敌人。被挡住的敌人不显示血条，也不能点击；屏幕会提示有几个敌人被挡住，转动视角就能看见。  
   **Find hidden enemies**: trees, rocks, hills and shops really do hide enemies. A hidden enemy shows no health bar and can't be clicked; a counter tells you how many are out of sight, so spin the view to find them.
+- **手机、平板、电脑各有一套操作**：手机用图标按钮，左手摇杆，横竖屏都不遮挡战场；平板按钮更大，摇杆和转动按钮放在两侧拇指处；电脑大屏幕会放大面板，方向键可以移动国王。点一下“个敌人被挡住了”（电脑也可按 V），视角会自动转到能看见他们的角度。触屏上建塔楼：拖动选位置，松手建造。  
+  **Phone, tablet and computer each get their own controls**: phones have icon buttons and a left-thumb stick that keep the battlefield clear in portrait and landscape; tablets have bigger buttons with the stick and spin buttons under each thumb; computers get larger panels on big monitors and arrow keys to walk the King. Tap the "hidden" counter (or press V) and the view turns to where you can see those enemies. To build a tower by touch, drag to choose the spot and let go.
+- **修复**：国王站着不动时，点击移动有时会没有反应，现在每次都会走。  
+  **Fixed**: a move order given while the King stood still was sometimes ignored.
 - **经典画面不变**。设备不支持 3D 或太慢时，Ultra 自动改用 v51 的手绘画面。  
   **Classic is unchanged**. Where a device can't run 3D or is too slow for it, Ultra falls back to the painted v51 graphics.
 

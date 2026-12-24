@@ -408,8 +408,8 @@ for (const fn of ['fillText', 'strokeText', 'measureText']) {
     CanvasRenderingContext2D.prototype[fn] = function (t, ...a) { return orig.call(this, lang === 'en' ? t : tr(String(t)), ...a); };
 }
 for (const [k, m] of Object.entries({
-    'zh-Hans': { 'hidden: spin to look': '个敌人被挡住了：转动看看', 'Spin left (Q)': '向左转 (Q)', 'Spin right (E)': '向右转 (E)', 'Reset the view (R)': '重置视角 (R)', 'Spin the world to find hidden enemies': '转动世界，找出隐藏的敌人', 'Drag with the right mouse button, or hold Q or E. Scroll to zoom, R to reset.': '按住鼠标右键拖动，或按住 Q / E 转动。滚轮缩放，R 重置。', 'Drag one finger to spin. Use two fingers to zoom and tilt. Tap to move or attack.': '单指拖动转动视角，双指缩放和倾斜，轻点移动或攻击。', 'This device is too slow for 3D, so Ultra is using the painted graphics': '此设备运行 3D 太慢，Ultra 已改用手绘画面', 'Ultra graphics: the whole game in low-poly 3D. Spin the world to find hidden enemies': 'Ultra 画质：整个游戏变成低多边形 3D。转动世界，找出隐藏的敌人', 'The Stone Pass': '石头关隘', 'Twin Lookouts': '双子瞭望台', 'The Long Grass': '高草丛', 'King of the Hill': '山丘之王', 'Ambush Crossing': '伏击渡口', 'Use the ground': '善用地形', 'High ground: hit 25% harder, shoot 25% further': '高地：伤害 +25%，射程 +25%', 'Long grass: hides you, and arrows do half damage': '高草：可以隐藏，弓箭伤害减半', 'Mud: slows everyone down': '泥地：所有人都会变慢', 'Rocks: stop arrows and block the way': '岩石：挡住弓箭和去路', '⛰ High ground': '⛰ 高地', '🌿 Hidden in the grass': '🌿 藏在草丛中', '🐌 Slowed by mud': '🐌 泥地减速', '⛰ Tower range +25%': '⛰ 塔楼射程 +25%', 'Classic': '经典', 'ULTRA': '极致', 'Classic graphics: the original look': '经典画面：原来的风格' },
-    'zh-Hant': { 'hidden: spin to look': '個敵人被擋住了：轉動看看', 'Spin left (Q)': '向左轉 (Q)', 'Spin right (E)': '向右轉 (E)', 'Reset the view (R)': '重置視角 (R)', 'Spin the world to find hidden enemies': '轉動世界，找出隱藏的敵人', 'Drag with the right mouse button, or hold Q or E. Scroll to zoom, R to reset.': '按住滑鼠右鍵拖曳，或按住 Q / E 轉動。滾輪縮放，R 重置。', 'Drag one finger to spin. Use two fingers to zoom and tilt. Tap to move or attack.': '單指拖曳轉動視角，雙指縮放和傾斜，輕點移動或攻擊。', 'This device is too slow for 3D, so Ultra is using the painted graphics': '此裝置執行 3D 太慢，Ultra 已改用手繪畫面', 'Ultra graphics: the whole game in low-poly 3D. Spin the world to find hidden enemies': 'Ultra 畫質：整個遊戲變成低多邊形 3D。轉動世界，找出隱藏的敵人', 'The Stone Pass': '石頭關隘', 'Twin Lookouts': '雙子瞭望台', 'The Long Grass': '高草叢', 'King of the Hill': '山丘之王', 'Ambush Crossing': '伏擊渡口', 'Use the ground': '善用地形', 'High ground: hit 25% harder, shoot 25% further': '高地：傷害 +25%，射程 +25%', 'Long grass: hides you, and arrows do half damage': '高草：可以隱藏，弓箭傷害減半', 'Mud: slows everyone down': '泥地：所有人都會變慢', 'Rocks: stop arrows and block the way': '岩石：擋住弓箭和去路', '⛰ High ground': '⛰ 高地', '🌿 Hidden in the grass': '🌿 藏在草叢中', '🐌 Slowed by mud': '🐌 泥地減速', '⛰ Tower range +25%': '⛰ 塔樓射程 +25%', 'Classic': '經典', 'ULTRA': '極致', 'Classic graphics: the original look': '經典畫面：原來的風格' }
+    'zh-Hans': { 'hidden: tap to look': '个敌人被挡住了：点这里看', 'hidden: click to look': '个敌人被挡住了：点这里看', 'Turn the view to where you can see them (V)': '转到能看见他们的角度 (V)', 'Drag to place the tower, then let go': '拖动选择塔楼位置，然后松手', 'Spin left (Q)': '向左转 (Q)', 'Spin right (E)': '向右转 (E)', 'Reset the view (R)': '重置视角 (R)', 'Spin the world to find hidden enemies': '转动世界，找出隐藏的敌人', 'Drag with the right mouse button, or hold Q or E. Scroll to zoom, R to reset. Arrow keys walk the King.': '按住鼠标右键拖动，或按住 Q / E 转动。滚轮缩放，R 重置。方向键移动国王。', 'Drag one finger to spin. Use two fingers to zoom and tilt. Tap to move or attack.': '单指拖动转动视角，双指缩放和倾斜，轻点移动或攻击。', 'This device is too slow for 3D, so Ultra is using the painted graphics': '此设备运行 3D 太慢，Ultra 已改用手绘画面', 'Ultra graphics: the whole game in low-poly 3D. Spin the world to find hidden enemies': 'Ultra 画质：整个游戏变成低多边形 3D。转动世界，找出隐藏的敌人', 'The Stone Pass': '石头关隘', 'Twin Lookouts': '双子瞭望台', 'The Long Grass': '高草丛', 'King of the Hill': '山丘之王', 'Ambush Crossing': '伏击渡口', 'Use the ground': '善用地形', 'High ground: hit 25% harder, shoot 25% further': '高地：伤害 +25%，射程 +25%', 'Long grass: hides you, and arrows do half damage': '高草：可以隐藏，弓箭伤害减半', 'Mud: slows everyone down': '泥地：所有人都会变慢', 'Rocks: stop arrows and block the way': '岩石：挡住弓箭和去路', '⛰ High ground': '⛰ 高地', '🌿 Hidden in the grass': '🌿 藏在草丛中', '🐌 Slowed by mud': '🐌 泥地减速', '⛰ Tower range +25%': '⛰ 塔楼射程 +25%', 'Classic': '经典', 'ULTRA': '极致', 'Classic graphics: the original look': '经典画面：原来的风格' },
+    'zh-Hant': { 'hidden: tap to look': '個敵人被擋住了：點這裡看', 'hidden: click to look': '個敵人被擋住了：點這裡看', 'Turn the view to where you can see them (V)': '轉到能看見他們的角度 (V)', 'Drag to place the tower, then let go': '拖曳選擇塔樓位置，然後放開', 'Spin left (Q)': '向左轉 (Q)', 'Spin right (E)': '向右轉 (E)', 'Reset the view (R)': '重置視角 (R)', 'Spin the world to find hidden enemies': '轉動世界，找出隱藏的敵人', 'Drag with the right mouse button, or hold Q or E. Scroll to zoom, R to reset. Arrow keys walk the King.': '按住滑鼠右鍵拖曳，或按住 Q / E 轉動。滾輪縮放，R 重置。方向鍵移動國王。', 'Drag one finger to spin. Use two fingers to zoom and tilt. Tap to move or attack.': '單指拖曳轉動視角，雙指縮放和傾斜，輕點移動或攻擊。', 'This device is too slow for 3D, so Ultra is using the painted graphics': '此裝置執行 3D 太慢，Ultra 已改用手繪畫面', 'Ultra graphics: the whole game in low-poly 3D. Spin the world to find hidden enemies': 'Ultra 畫質：整個遊戲變成低多邊形 3D。轉動世界，找出隱藏的敵人', 'The Stone Pass': '石頭關隘', 'Twin Lookouts': '雙子瞭望台', 'The Long Grass': '高草叢', 'King of the Hill': '山丘之王', 'Ambush Crossing': '伏擊渡口', 'Use the ground': '善用地形', 'High ground: hit 25% harder, shoot 25% further': '高地：傷害 +25%，射程 +25%', 'Long grass: hides you, and arrows do half damage': '高草：可以隱藏，弓箭傷害減半', 'Mud: slows everyone down': '泥地：所有人都會變慢', 'Rocks: stop arrows and block the way': '岩石：擋住弓箭和去路', '⛰ High ground': '⛰ 高地', '🌿 Hidden in the grass': '🌿 藏在草叢中', '🐌 Slowed by mud': '🐌 泥地減速', '⛰ Tower range +25%': '⛰ 塔樓射程 +25%', 'Classic': '經典', 'ULTRA': '極致', 'Classic graphics: the original look': '經典畫面：原來的風格' }
 })) if (I18N[k] && I18N[k].exact) Object.assign(I18N[k].exact, m);
 function applyLanguage() {
     if (lang !== 'en') _trEverSwitched = true;
@@ -6148,6 +6148,8 @@ applyLanguage();
                 if (this.detourTime > 0) { this.detourTime -= dt; goal = this.detour; }
                 const distToDest = this.pos.distanceTo(goal);
                 this.isMoving = distToDest > 1.0;
+                // standing still is not being stuck: without this, an order given just before the check was thrown away
+                if (!this.isMoving && this.type === 'player') { this.stuckCheck = 0.6; if (this.lastCheckPos) this.lastCheckPos.copy(this.pos); }
                 if (this.isMoving) {
                     _tempDir.sub(goal, this.pos).normalize();
                     let spd = this.speed * (this.ground === 'mud' ? MUD_SPEED : 1);
@@ -7637,8 +7639,14 @@ applyLanguage();
         const TOUCH_KEY = 'gungang_touch';
         let touchMode = (() => { try { const v = localStorage.getItem(TOUCH_KEY); if (v !== null) return v === '1'; } catch (_) {} return window.matchMedia && matchMedia('(pointer: coarse)').matches; })();
         const joyVec = { x: 0, y: 0, on: false };
+        // three ways to play: 'phone' (small touch screen), 'tablet' (large touch screen), or a computer (neither); pwa.css lays each one out
+        function applyDevice() {
+            const small = Math.min(window.innerWidth, window.innerHeight) < 600;
+            document.body.classList.toggle('phone', touchMode && small); document.body.classList.toggle('tablet', touchMode && !small);
+        }
+        window.addEventListener('resize', applyDevice);
         function applyTouchMode() {
-            document.body.classList.toggle('touch', touchMode);
+            document.body.classList.toggle('touch', touchMode); applyDevice(); resizeCanvas();
             for (const [id, on] of [['ctl-mouse', !touchMode], ['ctl-touch', touchMode]]) { const b = document.getElementById(id); if (b) { b.classList.toggle('sel', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); } }
             try { localStorage.setItem(TOUCH_KEY, touchMode ? '1' : '0'); } catch (_) {}
         }
@@ -7655,9 +7663,9 @@ applyLanguage();
         setGfxMode(gfxMode);
         applyDifficulty();
         (function setupJoystick() {
-            const joy = document.getElementById('joy'), knob = document.getElementById('joy-knob'), R = 46;
+            const joy = document.getElementById('joy'), knob = document.getElementById('joy-knob');
             const move = e => {
-                const r = joy.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+                const r = joy.getBoundingClientRect(), R = r.width * 0.36, cx = r.left + r.width / 2, cy = r.top + r.height / 2;
                 let dx = e.clientX - cx, dy = e.clientY - cy; const d = Math.hypot(dx, dy);
                 if (d > R) { dx *= R / d; dy *= R / d; }
                 knob.style.transform = `translate(${dx}px, ${dy}px)`;
@@ -7668,6 +7676,21 @@ applyLanguage();
             const end = () => { joyVec.on = false; joyVec.x = joyVec.y = 0; knob.style.transform = ''; if (player && !player.isDead && !player.leap) player.dest.copy(player.pos); };
             joy.addEventListener('pointerup', end); joy.addEventListener('pointercancel', end);
         })();
+        // arrow keys walk the King too: they push the same stick
+        (function setupArrowKeys() {
+            const held = new Set(), W = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
+            const push = () => {
+                let x = 0, y = 0; for (const k of held) { x += W[k][0]; y += W[k][1]; } const m = Math.hypot(x, y);
+                joyVec.on = m > 0; joyVec.x = m ? x / m : 0; joyVec.y = m ? y / m : 0;
+                if (!m && player && !player.isDead && !player.leap) player.dest.copy(player.pos);
+            };
+            document.addEventListener('keydown', e => { if (!W[e.key] || gameState !== 'playing' || e.ctrlKey || e.metaKey || e.altKey) return; e.preventDefault(); if (!held.has(e.key)) { held.add(e.key); kingOrder = null; push(); } });
+            document.addEventListener('keyup', e => { if (held.delete(e.key)) push(); });
+            window.addEventListener('blur', () => { if (held.size) { held.clear(); push(); } });
+        })();
+        // phones show icons only: keep each build button's price on the icon, and name a tactic when it is tapped
+        for (const id of ['btn-wall', 'btn-cannon', 'btn-base-up']) { const b = document.getElementById(id), price = () => { const c = ((b.textContent.match(/\d+/) || [''])[0]); if (b.dataset.cost !== c) b.dataset.cost = c; }; new MutationObserver(price).observe(b, { childList: true, characterData: true, subtree: true }); price(); }
+        for (const id of ['tac-protect', 'tac-base', 'tac-assimilate', 'tac-towers']) document.getElementById(id).addEventListener('click', e => { if (document.body.classList.contains('phone') && currentTactic === id) showToast(e.currentTarget.firstChild.textContent.trim()); });
         // the stick points the way on screen; turn that into a walking goal on the isometric map
         function applyJoystick() {
             if (!joyVec.on || !player || player.isDead || player.leap) return;
