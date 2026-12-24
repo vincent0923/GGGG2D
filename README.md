@@ -1,11 +1,20 @@
 # Gungang Gingang 2D: The Nuga Quest（努加之旅 2D）
 
-> **Version 52** · HTML5 2D 等距视角即时战略 / 澳大利亚野生动物科普冒险游戏（支持 PWA 安装与离线游玩）  
+> **Version 53** · HTML5 2D 等距视角即时战略 / 澳大利亚野生动物科普冒险游戏（支持 PWA 安装与离线游玩）  
 > A 2D isometric RTS & Australian wildlife educational adventure game (installable PWA with offline support).
 
 ---
 
-## 🆕 v52 更新内容 | What's New in v52
+## 🆕 v53 更新内容 | What's New in v53
+
+- **Ultra 变成真正的 3D**：整个游戏（地形、河海、树木、建筑、战士、41 种动物、载具、巨人和特效）都是低多边形 3D。按住鼠标右键拖动（或按 Q / E、单指拖动）转动视角，滚轮或双指缩放，R 重置。  
+  **Ultra is now real 3D**: the whole game (land, water, trees, buildings, warriors, all 41 animals, vehicles, giants and effects) is low-poly 3D. Drag with the right mouse button (or hold Q / E, or drag one finger) to spin the view; scroll or pinch to zoom; R resets.
+- **找出隐藏的敌人**：树木、岩石、山丘和商店会真正挡住敌人。被挡住的敌人不显示血条，也不能点击；屏幕会提示有几个敌人被挡住，转动视角就能看见。  
+  **Find hidden enemies**: trees, rocks, hills and shops really do hide enemies. A hidden enemy shows no health bar and can't be clicked; a counter tells you how many are out of sight, so spin the view to find them.
+- **经典画面不变**。设备不支持 3D 或太慢时，Ultra 自动改用 v51 的手绘画面。  
+  **Classic is unchanged**. Where a device can't run 3D or is too slow for it, Ultra falls back to the painted v51 graphics.
+
+## v52 更新内容 | What's New in v52
 
 - **⛰️ 会影响胜负的地形 | Terrain that decides battles**：每一关都会随机布置一张新战场（石头关隘、双子瞭望台、高草丛、山丘之王、伏击渡口），规则对双方相同。
   Every level now draws a fresh battlefield (The Stone Pass, Twin Lookouts, The Long Grass, King of the Hill, Ambush Crossing). The same rules apply to both sides.

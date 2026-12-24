@@ -1,5 +1,5 @@
 (function () {
-  const APP_VERSION = '52';
+  const APP_VERSION = '53';
   let swReg = null;
   let reloading = false;
 

@@ -1270,8 +1270,8 @@ const Ultra = window.Ultra = {
     }
 };
 /* extra spectacle hung on the game's own events; the originals still do all the work */
-const _explode = explode; explode = function (pos, radius, dmg, owner) { if (ultraOn()) burst(pos, clamp(radius / 70, 0.6, 1.6)); return _explode(pos, radius, dmg, owner); };
-const _spawn = spawnParticles; spawnParticles = function (pos, color, count) { if (ultraOn()) { if (count >= 40) burst(pos, 1.7); else if (_fx.length < 300) _fx.push({ k: 'hit', x: pos.x, y: pos.y, z: 18, r: 9 + Math.min(count, 16), col: '#fff1c4', life: 0.16, t: 0, rot: Math.random() * TAU }); count = Math.min(count, 26); } return _spawn(pos, color, count); };
+const _explode = explode; explode = function (pos, radius, dmg, owner) { if (ultraOn() && window.Ultra === Ultra) burst(pos, clamp(radius / 70, 0.6, 1.6)); return _explode(pos, radius, dmg, owner); };
+const _spawn = spawnParticles; spawnParticles = function (pos, color, count) { if (ultraOn() && window.Ultra === Ultra) { if (count >= 40) burst(pos, 1.7); else if (_fx.length < 300) _fx.push({ k: 'hit', x: pos.x, y: pos.y, z: 18, r: 9 + Math.min(count, 16), col: '#fff1c4', life: 0.16, t: 0, rot: Math.random() * TAU }); count = Math.min(count, 26); } return _spawn(pos, color, count); };
 const patch = (C, f) => { const o = C.prototype.draw; C.prototype.draw = function (x) { ultraOn() && x === ctx ? f(x, this, performance.now()) : o.call(this, x); }; };
 patch(Building, drawTower); patch(BaseStructure, drawBase);
 

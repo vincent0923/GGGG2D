@@ -161,10 +161,12 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Gungang 2D">
-    <link rel="stylesheet" href="./pwa.css?v=52">
-    <script defer src="./pwa.js?v=52"></script>
-    <script defer src="./animals-v49.js?v=52"></script>
-    <script defer src="./ultra.js?v=52"></script>
+    <link rel="stylesheet" href="./pwa.css?v=53">
+    <script defer src="./pwa.js?v=53"></script>
+    <script defer src="./animals-v49.js?v=53"></script>
+    <script defer src="./ultra.js?v=53"></script>
+    <script defer src="./three.min.js?v=53"></script>
+    <script defer src="./ultra3d.js?v=53"></script>
 <!-- PWA-END -->
 </head>
 <body class="text-white">
@@ -261,7 +263,7 @@
     <div id="main-menu" class="ui-layer interactive bg-black/95 flex flex-col items-center justify-center p-6 text-center z-50">
         <h1 class="title-font text-5xl md:text-7xl text-blue-500 mb-2 drop-shadow-[0_0_20px_rgba(59,130,246,0.9)] tracking-wider">GUNGANG GINGANG</h1>
         <h2 class="title-font text-2xl md:text-3xl text-gray-400 mb-1 font-bold tracking-widest">The Nuga Quest (2D)</h2>
-        <div id="game-version" class="mb-5 text-xs font-bold tracking-widest text-amber-300/70" style="letter-spacing:.18em">Version 52</div>
+        <div id="game-version" class="mb-5 text-xs font-bold tracking-widest text-amber-300/70" style="letter-spacing:.18em">Version 53</div>
         <div class="glass-panel max-w-xl text-left px-6 py-4 rounded-xl border-l-4 border-blue-500 mb-6 text-sm md:text-base text-gray-300 shadow-2xl">
             <p data-i18n-html>You are the <strong>Kid King</strong> of the Blue Gungarians. The treacherous <strong>Jie</strong> stole all but one <strong>Nuga Worm</strong>. March across every Australian state and territory, smash the rival tribes' bases, win back the seven worms, and follow their trail to Doncaster, Melbourne.</p>
         </div>
@@ -273,7 +275,7 @@
         </div>
         <div class="gfx-pick" role="radiogroup" aria-label="Graphics">
             <button class="gfx-opt" data-gfx="classic" role="radio" title="Classic graphics: the original look"><span class="gfx-ico">🎨</span><span class="gfx-name">Classic</span></button>
-            <button class="gfx-opt gfx-ultra" data-gfx="ultra" role="radio" title="Ultra graphics: living landscapes, real shadows, weather and effects"><span class="gfx-ico">✨</span><span class="gfx-name">ULTRA</span></button>
+            <button class="gfx-opt gfx-ultra" data-gfx="ultra" role="radio" title="Ultra graphics: the whole game in low-poly 3D. Spin the world to find hidden enemies"><span class="gfx-ico">✨</span><span class="gfx-name">ULTRA</span></button>
         </div>
         <div class="menu-rows">
             <div class="ctl-row" role="radiogroup" aria-label="Controls">
@@ -406,8 +408,8 @@ for (const fn of ['fillText', 'strokeText', 'measureText']) {
     CanvasRenderingContext2D.prototype[fn] = function (t, ...a) { return orig.call(this, lang === 'en' ? t : tr(String(t)), ...a); };
 }
 for (const [k, m] of Object.entries({
-    'zh-Hans': { 'The Stone Pass': '石头关隘', 'Twin Lookouts': '双子瞭望台', 'The Long Grass': '高草丛', 'King of the Hill': '山丘之王', 'Ambush Crossing': '伏击渡口', 'Use the ground': '善用地形', 'High ground: hit 25% harder, shoot 25% further': '高地：伤害 +25%，射程 +25%', 'Long grass: hides you, and arrows do half damage': '高草：可以隐藏，弓箭伤害减半', 'Mud: slows everyone down': '泥地：所有人都会变慢', 'Rocks: stop arrows and block the way': '岩石：挡住弓箭和去路', '⛰ High ground': '⛰ 高地', '🌿 Hidden in the grass': '🌿 藏在草丛中', '🐌 Slowed by mud': '🐌 泥地减速', '⛰ Tower range +25%': '⛰ 塔楼射程 +25%', 'Classic': '经典', 'ULTRA': '极致', 'Classic graphics: the original look': '经典画面：原来的风格', 'Ultra graphics: living landscapes, real shadows, weather and effects': '极致画面：生动的地貌、真实阴影、天气与特效' },
-    'zh-Hant': { 'The Stone Pass': '石頭關隘', 'Twin Lookouts': '雙子瞭望台', 'The Long Grass': '高草叢', 'King of the Hill': '山丘之王', 'Ambush Crossing': '伏擊渡口', 'Use the ground': '善用地形', 'High ground: hit 25% harder, shoot 25% further': '高地：傷害 +25%，射程 +25%', 'Long grass: hides you, and arrows do half damage': '高草：可以隱藏，弓箭傷害減半', 'Mud: slows everyone down': '泥地：所有人都會變慢', 'Rocks: stop arrows and block the way': '岩石：擋住弓箭和去路', '⛰ High ground': '⛰ 高地', '🌿 Hidden in the grass': '🌿 藏在草叢中', '🐌 Slowed by mud': '🐌 泥地減速', '⛰ Tower range +25%': '⛰ 塔樓射程 +25%', 'Classic': '經典', 'ULTRA': '極致', 'Classic graphics: the original look': '經典畫面：原來的風格', 'Ultra graphics: living landscapes, real shadows, weather and effects': '極致畫面：生動的地貌、真實陰影、天氣與特效' }
+    'zh-Hans': { 'hidden: spin to look': '个敌人被挡住了：转动看看', 'Spin left (Q)': '向左转 (Q)', 'Spin right (E)': '向右转 (E)', 'Reset the view (R)': '重置视角 (R)', 'Spin the world to find hidden enemies': '转动世界，找出隐藏的敌人', 'Drag with the right mouse button, or hold Q or E. Scroll to zoom, R to reset.': '按住鼠标右键拖动，或按住 Q / E 转动。滚轮缩放，R 重置。', 'Drag one finger to spin. Use two fingers to zoom and tilt. Tap to move or attack.': '单指拖动转动视角，双指缩放和倾斜，轻点移动或攻击。', 'This device is too slow for 3D, so Ultra is using the painted graphics': '此设备运行 3D 太慢，Ultra 已改用手绘画面', 'Ultra graphics: the whole game in low-poly 3D. Spin the world to find hidden enemies': 'Ultra 画质：整个游戏变成低多边形 3D。转动世界，找出隐藏的敌人', 'The Stone Pass': '石头关隘', 'Twin Lookouts': '双子瞭望台', 'The Long Grass': '高草丛', 'King of the Hill': '山丘之王', 'Ambush Crossing': '伏击渡口', 'Use the ground': '善用地形', 'High ground: hit 25% harder, shoot 25% further': '高地：伤害 +25%，射程 +25%', 'Long grass: hides you, and arrows do half damage': '高草：可以隐藏，弓箭伤害减半', 'Mud: slows everyone down': '泥地：所有人都会变慢', 'Rocks: stop arrows and block the way': '岩石：挡住弓箭和去路', '⛰ High ground': '⛰ 高地', '🌿 Hidden in the grass': '🌿 藏在草丛中', '🐌 Slowed by mud': '🐌 泥地减速', '⛰ Tower range +25%': '⛰ 塔楼射程 +25%', 'Classic': '经典', 'ULTRA': '极致', 'Classic graphics: the original look': '经典画面：原来的风格' },
+    'zh-Hant': { 'hidden: spin to look': '個敵人被擋住了：轉動看看', 'Spin left (Q)': '向左轉 (Q)', 'Spin right (E)': '向右轉 (E)', 'Reset the view (R)': '重置視角 (R)', 'Spin the world to find hidden enemies': '轉動世界，找出隱藏的敵人', 'Drag with the right mouse button, or hold Q or E. Scroll to zoom, R to reset.': '按住滑鼠右鍵拖曳，或按住 Q / E 轉動。滾輪縮放，R 重置。', 'Drag one finger to spin. Use two fingers to zoom and tilt. Tap to move or attack.': '單指拖曳轉動視角，雙指縮放和傾斜，輕點移動或攻擊。', 'This device is too slow for 3D, so Ultra is using the painted graphics': '此裝置執行 3D 太慢，Ultra 已改用手繪畫面', 'Ultra graphics: the whole game in low-poly 3D. Spin the world to find hidden enemies': 'Ultra 畫質：整個遊戲變成低多邊形 3D。轉動世界，找出隱藏的敵人', 'The Stone Pass': '石頭關隘', 'Twin Lookouts': '雙子瞭望台', 'The Long Grass': '高草叢', 'King of the Hill': '山丘之王', 'Ambush Crossing': '伏擊渡口', 'Use the ground': '善用地形', 'High ground: hit 25% harder, shoot 25% further': '高地：傷害 +25%，射程 +25%', 'Long grass: hides you, and arrows do half damage': '高草：可以隱藏，弓箭傷害減半', 'Mud: slows everyone down': '泥地：所有人都會變慢', 'Rocks: stop arrows and block the way': '岩石：擋住弓箭和去路', '⛰ High ground': '⛰ 高地', '🌿 Hidden in the grass': '🌿 藏在草叢中', '🐌 Slowed by mud': '🐌 泥地減速', '⛰ Tower range +25%': '⛰ 塔樓射程 +25%', 'Classic': '經典', 'ULTRA': '極致', 'Classic graphics: the original look': '經典畫面：原來的風格' }
 })) if (I18N[k] && I18N[k].exact) Object.assign(I18N[k].exact, m);
 function applyLanguage() {
     if (lang !== 'en') _trEverSwitched = true;
@@ -489,7 +491,7 @@ applyLanguage();
             return { x: (2 * sy + sx) / 2, y: (2 * sy - sx) / 2 };
         }
 
-        // ---------- Graphics mode: 'classic' (the original art) or 'ultra' (ultra.js). Classic drawing code is unchanged. ----------
+        // ---------- Graphics mode: 'classic' (the original art) or 'ultra' (ultra3d.js in 3D; ultra.js paints it where 3D can't run). Classic drawing code is unchanged. ----------
         const GFX_KEY = 'gungang_gfx';
         let gfxMode = (() => { try { return localStorage.getItem(GFX_KEY) === 'ultra' ? 'ultra' : 'classic'; } catch (_) { return 'classic'; } })();
         let bodyOnly = false;     // true while Ultra draws a unit's body: it paints its own shadows, rings and name tags
