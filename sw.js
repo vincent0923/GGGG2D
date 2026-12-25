@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gggg2d-v53-1';
+const CACHE_NAME = 'gggg2d-v54-1';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -6,9 +6,9 @@ const CORE_ASSETS = [
   './pwa.css',
   './pwa.js',
   './animals-v49.js',
-  './ultra.js?v=53',
-  './three.min.js?v=53',
-  './ultra3d.js?v=53',
+  './ultra.js?v=54',
+  './three.min.js?v=54',
+  './ultra3d.js?v=54',
   './icon.svg',
   './icon-maskable.svg',
   './icon-192.png',

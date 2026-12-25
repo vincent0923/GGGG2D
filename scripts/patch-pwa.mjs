@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 
-// 1. Patch index.html with native PWA tags, v53 version bump, real wildlife photo module and the Ultra renderer
+// 1. Patch index.html with native PWA tags, v54 version bump, real wildlife photo module and the Ultra renderer
 let html = fs.readFileSync('index.html', 'utf8');
 
 html = html.replace(
@@ -11,8 +11,8 @@ html = html.replace(
       : `<meta name="viewport" content="${content}, viewport-fit=cover">`
 );
 
-// Bump visible game version to Version 53
-html = html.replace(/(id="game-version"[^>]*>)Version\s+\d+(<\/div>)/i, '$1Version 53$2');
+// Bump visible game version to Version 54
+html = html.replace(/(id="game-version"[^>]*>)Version\s+\d+(<\/div>)/i, '$1Version 54$2');
 
 const pwaBlock = [
   '<!-- PWA-START -->',
@@ -24,12 +24,12 @@ const pwaBlock = [
   '    <meta name="apple-mobile-web-app-capable" content="yes">',
   '    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">',
   '    <meta name="apple-mobile-web-app-title" content="Gungang 2D">',
-  '    <link rel="stylesheet" href="./pwa.css?v=53">',
-  '    <script defer src="./pwa.js?v=53"></script>',
-  '    <script defer src="./animals-v49.js?v=53"></script>',
-  '    <script defer src="./ultra.js?v=53"></script>',
-  '    <script defer src="./three.min.js?v=53"></script>',
-  '    <script defer src="./ultra3d.js?v=53"></script>',
+  '    <link rel="stylesheet" href="./pwa.css?v=54">',
+  '    <script defer src="./pwa.js?v=54"></script>',
+  '    <script defer src="./animals-v49.js?v=54"></script>',
+  '    <script defer src="./ultra.js?v=54"></script>',
+  '    <script defer src="./three.min.js?v=54"></script>',
+  '    <script defer src="./ultra3d.js?v=54"></script>',
   '<!-- PWA-END -->'
 ].join('\n');
 
@@ -64,8 +64,8 @@ const manifest = {
 };
 fs.writeFileSync('manifest.webmanifest', JSON.stringify(manifest, null, 2) + '\n', 'utf8');
 
-// 3. Update sw.js to v53-1 cache with no-cache network-first checks & SKIP_WAITING support
-const sw = `const CACHE_NAME = 'gggg2d-v53-1';
+// 3. Update sw.js to v54-1 cache with no-cache network-first checks & SKIP_WAITING support
+const sw = `const CACHE_NAME = 'gggg2d-v54-1';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -73,9 +73,9 @@ const CORE_ASSETS = [
   './pwa.css',
   './pwa.js',
   './animals-v49.js',
-  './ultra.js?v=53',
-  './three.min.js?v=53',
-  './ultra3d.js?v=53',
+  './ultra.js?v=54',
+  './three.min.js?v=54',
+  './ultra3d.js?v=54',
   './icon.svg',
   './icon-maskable.svg',
   './icon-192.png',
@@ -155,4 +155,4 @@ self.addEventListener('fetch', (event) => {
 });
 `;
 fs.writeFileSync('sw.js', sw, 'utf8');
-console.log('PWA v53 auto-update, wildlife photos & Ultra graphics patch complete.');
+console.log('PWA v54 auto-update, wildlife photos & Ultra graphics patch complete.');

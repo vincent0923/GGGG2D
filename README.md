@@ -1,11 +1,18 @@
 # Gungang Gingang 2D: The Nuga Quest（努加之旅 2D）
 
-> **Version 53** · HTML5 2D 等距视角即时战略 / 澳大利亚野生动物科普冒险游戏（支持 PWA 安装与离线游玩）  
+> **Version 54** · HTML5 2D 等距视角即时战略 / 澳大利亚野生动物科普冒险游戏（支持 PWA 安装与离线游玩）  
 > A 2D isometric RTS & Australian wildlife educational adventure game (installable PWA with offline support).
 
 ---
 
-## 🆕 v53 更新内容 | What's New in v53
+## 🆕 v54 更新内容 | What's New in v54
+
+- **修复爆音**：所有声音先经过限幅器，激烈战斗时不再爆音；同一种音效不会几十个叠在一起。  
+  **No more crackling**: all sound passes through a limiter, and dozens of copies of one effect no longer pile up.
+- **修复突然没声音**：来电、耳机切换、锁屏或音频出错后，游戏会自动恢复声音；在设置里把音效或音乐关掉再打开，会重新启动整个声音系统。  
+  **No more sudden silence**: the game brings its sound back by itself after calls, headphone changes, screen locks or an audio fault, and switching sound effects or music off and on restarts the whole sound engine.
+
+## v53 更新内容 | What's New in v53
 
 - **Ultra 变成真正的 3D**：整个游戏（地形、河海、树木、建筑、战士、41 种动物、载具、巨人和特效）都是低多边形 3D。按住鼠标右键拖动（或按 Q / E、单指拖动）转动视角，滚轮或双指缩放，R 重置。  
   **Ultra is now real 3D**: the whole game (land, water, trees, buildings, warriors, all 41 animals, vehicles, giants and effects) is low-poly 3D. Drag with the right mouse button (or hold Q / E, or drag one finger) to spin the view; scroll or pinch to zoom; R resets.
